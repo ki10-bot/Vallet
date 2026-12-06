@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/vallet-banner.jpg" alt="Vallet banner – a misty blocky valley in the morning with a calm river and the Vallet logo" width="100%"/>
+  <img src="assets/vallet-banner.jpg" alt="Vallet – by KI10 and Vexis" width="100%"/>
 </p>
 
 <table>
@@ -13,7 +13,7 @@
       <p><em>The little brother of <a href="https://github.com/ki10-bot/Vexar">Vexar</a></em></p>
     </td>
     <td width="36%" valign="middle" align="center">
-      <img src="assets/vallet-logo.webp" alt="Vallet logo" width="300"/>
+      <img src="assets/vallet-logo.webp" alt="Vallet logo – a glowing latte-coloured V" width="300"/>
     </td>
   </tr>
 </table>
