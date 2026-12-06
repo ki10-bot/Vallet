@@ -209,3 +209,4 @@ option.LIGHT_QUALITY.comment=Schnell = Licht pro Vertex. Sanft = Lichtkurven pro
 value.LIGHT_QUALITY.0=Schnell
 value.LIGHT_QUALITY.1=Sanft
 value.LIGHT_QUALITY.2=Am sanftesten
+

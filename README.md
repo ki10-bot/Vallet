@@ -50,3 +50,4 @@ Want more or less weather? Change **Climate**, right below the profile.
 2. Click the green **Code → Download ZIP** button and unpack it.
 3. Put the unpacked folder into `.minecraft/shaderpacks/` (delete older Vallet folders there).
 4. In game: *Options → Video Settings → Shader Packs*, select **Vallet** and pick your profile.
+

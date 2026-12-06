@@ -32,3 +32,4 @@ vec3 windOffset(vec3 worldPos, float mat, float isTop, float sky, float rain) {
 }
 
 #endif
+

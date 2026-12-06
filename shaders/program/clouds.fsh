@@ -7,3 +7,4 @@ in vec4 cloudColor;
 void main() {
     gl_FragData[0] = vec4(cloudColor.rgb, clamp(cloudColor.a, 0.0, 1.0));
 }
+

@@ -23,3 +23,4 @@ void main() {
     fogData = valletFog(viewPos, playerPos + cameraPosition);
 #endif
 }
+

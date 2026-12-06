@@ -38,3 +38,4 @@ void main() {
     gl_FragData[0] = vec4(fogColor, 1.0);
 #endif
 }
+

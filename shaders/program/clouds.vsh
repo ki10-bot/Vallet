@@ -38,3 +38,4 @@ void main() {
 
     cloudColor = vec4(col, gl_Color.a * CLOUD_OPACITY * 1.15);
 }
+

@@ -214,3 +214,4 @@ vec3 valletSky(vec3 dir, const bool fog) {
 }
 
 #endif
+
