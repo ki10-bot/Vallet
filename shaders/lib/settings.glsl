@@ -51,7 +51,10 @@ const bool  shadowHardwareFiltering = true;  // Free 2x2 PCF from the texture un
 #define AO_STRENGTH 1.0            // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
 #define SSS_STRENGTH 1.0           // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define FAKE_SHADOW_START 0.80     // [0.70 0.75 0.80 0.85 0.90] Skylight level below which sunlight is blocked (shadowless mode)
-#define PLANT_SHADING 1            // [0 1] 1 = grass is lit like the ground under it (realistic, no dark sides)
+#define PLANT_SHADING 1            // [0 1] 1 = grass receives sky light like the ground under it, sun light stays directional
+#define PLANT_AO 0.55              // [0.0 0.15 0.3 0.45 0.55 0.65 0.75] How dark grass gets at its roots
+#define FOLIAGE_SATURATION 0.7     // [0.4 0.5 0.6 0.7 0.8 0.9 1.0] Biome grass / leaf color saturation (1.0 = vanilla)
+#define FOLIAGE_BRIGHTNESS 0.72    // [0.55 0.6 0.66 0.72 0.8 0.9 1.0] Biome grass / leaf brightness (1.0 = vanilla)
 
 /* ---------- Camera / Color ---------- */
 #define TONEMAP 0                  // [0 1 2] 0 = ACES film, 1 = Hable filmic, 2 = Reinhard soft
@@ -80,11 +83,12 @@ const float eyeBrightnessHalflife = 6.0;
 const float ambientOcclusionLevel = 1.0;
 
 /* ---------- Water ---------- */
-#define WATER_STYLE 0              // [0 1] 0 = clear realistic, 1 = vanilla texture
-#define WATER_CLARITY 1.0          // [0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
-#define WATER_BIOME_TINT 1.0       // [0.0 0.25 0.5 0.75 1.0] How much the biome water color is used
-#define WAVE_HEIGHT 1.0            // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
-#define WAVE_SPEED 1.0             // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
+#define WATER_STYLE 1              // [0 1 2] 0 = clear, 1 = clear with subtle texture detail, 2 = vanilla texture
+#define WATER_REFLECT 0.6          // [0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0] Reflection strength (1.0 = physically exact Fresnel)
+#define WATER_CLARITY 1.5          // [0.5 0.75 1.0 1.25 1.5 2.0 2.5 3.0]
+#define WATER_BIOME_TINT 0.4       // [0.0 0.2 0.4 0.6 0.8 1.0] How much the biome water color is used
+#define WAVE_HEIGHT 0.6            // [0.2 0.4 0.6 0.8 1.0 1.25 1.5 2.0]
+#define WAVE_SPEED 0.75            // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define UNDERWATER_FOG 1.0         // [0.25 0.5 0.75 1.0 1.5 2.0]
 
 /* ---------- Wind ---------- */

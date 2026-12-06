@@ -1,20 +1,22 @@
 # Vallet Shaders - English
 
-# Profiles
-profile.INTEL_HD=Intel HD
-profile.comment.INTEL_HD=Intel HD 4000-620, GT 710/730, very old laptops. Pure vertex lighting.
-profile.INTEL_UHD=Intel UHD / Vega 3
-profile.comment.INTEL_UHD=Intel UHD 600-770, AMD Vega 3/6, Chromebooks, Steam Deck (10 W).
-profile.IRIS_XE=Iris Xe / Vega 8
-profile.comment.IRIS_XE=Intel Iris Xe, AMD Vega 7-11 (Ryzen APUs), MX 450.
-profile.APPLE_M1=Apple M1
-profile.comment.APPLE_M1=Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Full look without a shadow pass - nearly zero FPS loss. Default.
-profile.APPLE_PRO=M1 Pro / GTX 1650
-profile.comment.APPLE_PRO=Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Adds hard real-time shadows.
-profile.RTX_3060=RTX 3060
-profile.comment.RTX_3060=RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Soft shadows, sharpening.
-profile.RTX_4070=RTX 4070+
-profile.comment.RTX_4070=RTX 4070 and up, RX 7800 XT and up. Long shadows, entity shadows.
+# Profiles (weakest -> strongest, classic rating in brackets)
+profile.INTEL_HD4000=Intel HD 4000 [Hyper Potato]
+profile.comment.INTEL_HD4000=[Hyper Potato] Intel HD 4000/4600/5500, GT 710, laptops from 2012-2015. Absolute minimum: no animation, flat water, no clouds.
+profile.INTEL_HD=Intel HD 620 [Ultra Potato]
+profile.comment.INTEL_HD=[Ultra Potato] Intel HD 520-630, GT 730, AMD Vega 3, office laptops. Pure vertex lighting.
+profile.INTEL_UHD=Intel UHD / Vega 6 [Big Potato]
+profile.comment.INTEL_UHD=[Big Potato] Intel UHD 600-770, AMD Vega 6, Chromebooks, Steam Deck (10 W).
+profile.IRIS_XE=Iris Xe / Vega 8 [Potato]
+profile.comment.IRIS_XE=[Potato] Intel Iris Xe, AMD Vega 7-11 (Ryzen APUs), MX 450.
+profile.APPLE_M1=Apple M1 [Low]
+profile.comment.APPLE_M1=[Low] Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Full look without a shadow pass - nearly zero FPS loss. Default.
+profile.APPLE_PRO=M1 Pro / GTX 1650 [Medium]
+profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Adds hard real-time shadows.
+profile.RTX_3060=RTX 3060 [High]
+profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Soft shadows, sharpening.
+profile.RTX_4070=RTX 4070+ [Ultra]
+profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. Long shadows, entity shadows.
 
 # Screens
 screen.PERFORMANCE=Performance
@@ -27,9 +29,9 @@ screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
 # Options
-option.VALLET_VERSION=Vallet v1.0
+option.VALLET_VERSION=Vallet v1.1
 option.VALLET_VERSION.comment=Ultra-light shaders for weak hardware. Made for Minecraft 26.3 + Iris.
-value.VALLET_VERSION.1=1.0
+value.VALLET_VERSION.1=1.1
 option.SHADOWS=Real-Time Shadows
 option.SHADOWS.comment=Renders the world a second time from the sun. Looks great, costs 20-40% FPS. Off = smart skylight-based shadows (free).
 option.SHADOW_FILTER=Shadow Softness
@@ -140,8 +142,6 @@ option.RAIN_OPACITY=Rain Opacity
 option.sunPathRotation=Sun Angle
 option.sunPathRotation.comment=Tilts the sun path like at real latitudes. 0 = vanilla.
 option.WATER_STYLE=Water Style
-value.WATER_STYLE.0=Clear (realistic)
-value.WATER_STYLE.1=Vanilla Texture
 option.WATER_CLARITY=Water Clarity
 option.WATER_BIOME_TINT=Biome Water Color
 option.UNDERWATER_FOG=Underwater Fog
@@ -153,3 +153,17 @@ option.WIND_SPEED=Wind Speed
 option.NETHER_FOG=Nether Fog
 option.NETHER_BRIGHTNESS=Nether Brightness
 option.END_BRIGHTNESS=End Brightness
+
+# Added in v1.1
+screen.FOLIAGE=Grass & Leaves
+option.PLANT_AO=Grass Root Shading
+option.PLANT_AO.comment=How dark grass and flowers get towards their roots (self shadowing).
+option.FOLIAGE_SATURATION=Foliage Saturation
+option.FOLIAGE_SATURATION.comment=Saturation of biome-colored grass and leaves. 1.0 = vanilla (very saturated once lit realistically).
+option.FOLIAGE_BRIGHTNESS=Foliage Brightness
+option.FOLIAGE_BRIGHTNESS.comment=Brightness of biome-colored grass and leaves. Real vegetation is darker than vanilla's colors.
+option.WATER_REFLECT=Reflection Strength
+option.WATER_REFLECT.comment=1.0 = physically exact Fresnel. Lower looks more natural because there are no screen-space reflections of trees and hills.
+value.WATER_STYLE.0=Clear
+value.WATER_STYLE.1=Clear + Detail
+value.WATER_STYLE.2=Vanilla Texture

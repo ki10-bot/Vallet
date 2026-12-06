@@ -75,6 +75,7 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
     bool plant   = mat > 0.5 && mat < 3.5;
     bool foliage = mat > 0.5 && mat < 5.5;
 
+    vec3 Nr = N;   // real geometric normal (kept for directional plant light)
 #if PLANT_SHADING == 1
     if (plant) N = upV;
 #endif
@@ -98,12 +99,18 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
     // Hemisphere sky light + warm ground bounce
     amb  = vAmbient * ((0.62 + 0.38 * NdotU) * sky2 * AMBIENT_INTENSITY * nightScale);
     amb += vLightColor * (li * 0.08 * sky2 * (0.5 - 0.5 * NdotU));
+    if (foliage) amb *= 0.78;   // a canopy / grass tuft only sees part of the sky
 
     vec3  L     = shadowLightPosition * 0.01;
     float NdotL = dot(N, L);
     float diff;
-    if (mat > 3.5 && mat < 5.5) {
-        diff = NdotL * 0.35 + 0.65;                 // Leaves / vines: wrapped, translucent
+    if (plant) {
+        // Thin blades: brightest when the sun hits them side-on, never "flat lit".
+        // abs() because crossed quads are double sided.
+        diff = 0.18 + 0.42 * abs(dot(Nr, L)) + 0.20 * max(dot(upV, L), 0.0);
+    } else if (foliage) {
+        // Leaves / vines: real Lambert + a little light transmitted to the back side
+        diff = max(NdotL, 0.0) * 0.88 + 0.10;
     } else {
         diff = max(NdotL, 0.0);
     }
@@ -111,9 +118,10 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
 
     #ifdef FOLIAGE_SSS
     if (foliage) {
+        // Light shining through leaves - only when looking towards the sun
         float VdotL = max(dot(normalize(viewPos), L), 0.0);
         float v2 = VdotL * VdotL;
-        direct += vLightColor * (li * v2 * v2 * v2 * 0.65 * SSS_STRENGTH);
+        direct += vLightColor * (li * v2 * v2 * v2 * 0.40 * SSS_STRENGTH);
     }
     #endif
 

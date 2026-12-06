@@ -44,15 +44,26 @@ void main() {
     float ao  = 1.0;
 #ifdef PROGRAM_TERRAIN
     mat  = max(mc_Entity.x - 10000.0, 0.0);
-    tint = vec4(gl_Color.rgb, 1.0);   // separateAo: alpha carries vanilla AO
-    ao   = gl_Color.a;
+    ao   = gl_Color.a;                // separateAo: alpha carries vanilla AO
+
+    /* Biome foliage tint correction (grass, leaves, vines, grass blocks).
+       Vanilla tints are authored for unlit sRGB; once linearised they become
+       twice as saturated ("Beta-Minecraft poison green"). Detect green-dominant
+       tints and pull them towards a natural olive. Per vertex = free. */
+    vec3  tc   = gl_Color.rgb;
+    float tMax = max(tc.r, max(tc.g, tc.b));
+    float tMin = min(tc.r, min(tc.g, tc.b));
+    float isFoliageTint = clamp((tMax - tMin) * 5.0, 0.0, 1.0) * step(tc.r, tc.g + 0.02) * step(tc.b, tc.g);
+    vec3  fol  = mix(vec3(dot(tc, LUMA)), tc, FOLIAGE_SATURATION) * FOLIAGE_BRIGHTNESS;
+    tint = vec4(mix(tc, fol, isFoliageTint), 1.0);
+
+    float isTop = float(gl_MultiTexCoord0.t < mc_midTexCoord.t);
 #else
     tint = gl_Color;
 #endif
 
 #if defined PROGRAM_TERRAIN && WAVING > 0
     if (mat > 0.5 && mat < 5.5) {
-        float isTop = float(gl_MultiTexCoord0.t < mc_midTexCoord.t);
         playerPos  += windOffset(playerPos + cameraPosition, mat, isTop, lm.y, rainStrength);
         viewPos     = mat3(gbufferModelView) * playerPos + gbufferModelView[3].xyz;
         gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
@@ -73,6 +84,16 @@ void main() {
 
     vec3 amb, direct;
     valletLighting(N, viewPos, lm, ao, mat, amb, direct);
+
+#ifdef PROGRAM_TERRAIN
+    // Grass shades its own base: dark at the roots, bright at the tips
+    if (mat > 0.5 && mat < 3.5) {
+        float h   = mat < 1.5 ? isTop : (mat < 2.5 ? isTop * 0.6 : 0.6 + isTop * 0.4);
+        float occ = 1.0 - PLANT_AO * (1.0 - h);
+        amb    *= occ;
+        direct *= occ;
+    }
+#endif
 
     emissive = 0.0;
 #ifdef PROGRAM_TERRAIN
