@@ -1,0 +1,134 @@
+/*
+    Vallet Shaders - light.glsl  (vertex stage only)
+    Computes the whole lighting model per vertex. Block faces in Minecraft
+    are flat, so per-vertex lighting is visually identical to per-pixel
+    lighting for terrain, at a fraction of the cost.
+*/
+
+#ifndef VALLET_LIGHT
+#define VALLET_LIGHT
+
+uniform mat4  gbufferModelView;
+uniform mat4  gbufferModelViewInverse;
+uniform vec3  cameraPosition;
+uniform vec3  shadowLightPosition;
+uniform float nightVision;
+uniform float rainStrength;
+uniform float wetness;
+uniform int   heldBlockLightValue;
+uniform int   heldBlockLightValue2;
+
+/* Material ids (block.properties minus 10000) */
+#define MAT_PLANT      1.0
+#define MAT_TALL_LOW   2.0
+#define MAT_TALL_HIGH  3.0
+#define MAT_LEAVES     4.0
+#define MAT_VINE       5.0
+#define MAT_WATER     10.0
+#define MAT_EMISSIVE  20.0
+#define MAT_EMISSIVE2 21.0
+#define MAT_GLASS     50.0
+
+/* Raw lightmap -> 0..1 light level */
+vec2 valletLightmap() {
+    vec2 lm = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
+    return clamp(lm * (16.0 / 15.0) - (1.0 / 30.0), 0.0, 1.0);
+}
+
+/* Realistic block light falloff: steep near the source, long soft tail */
+vec3 blockLight(float bl) {
+    float b2 = bl * bl;
+    return BLOCK_COLOR * ((b2 * b2 * 1.30 + b2 * 0.50 + bl * 0.030) * BLOCKLIGHT_INTENSITY);
+}
+
+/* Direct light that survives without a shadow map: sunlight is blocked
+   wherever the sky is (partially) covered. */
+float fakeShadow(float sky) {
+    float s = clamp((sky - FAKE_SHADOW_START) * (1.0 / (0.97 - FAKE_SHADOW_START)), 0.0, 1.0);
+    return s * s * (3.0 - 2.0 * s);
+}
+
+float lightIntensity() {
+    return mix(SUN_INTENSITY, MOON_INTENSITY * NIGHT_BRIGHTNESS, vMoonUp);
+}
+
+/*
+    N       : view space normal
+    viewPos : view space position
+    lm      : light levels (block, sky)
+    ao      : vanilla ambient occlusion (1 = none)
+    mat     : material id
+    amb     : out - light that is never shadowed (sky, block, emissive base)
+    direct  : out - sun / moon light, to be multiplied with the shadow map
+*/
+void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
+                    out vec3 amb, out vec3 direct)
+{
+    vec3 upV = gbufferModelView[1].xyz;
+
+    float bl = lm.x;
+#ifdef HAND_LIGHT
+    float held = float(max(heldBlockLightValue, heldBlockLightValue2));
+    bl = max(bl, clamp((held - length(viewPos)) * (1.0 / 15.0), 0.0, 1.0));
+#endif
+
+    bool plant   = mat > 0.5 && mat < 3.5;
+    bool foliage = mat > 0.5 && mat < 5.5;
+
+#if PLANT_SHADING == 1
+    if (plant) N = upV;
+#endif
+
+    float NdotU = dot(N, upV);
+    float aoF   = mix(1.0, ao, AO_STRENGTH);
+    vec3  block = blockLight(bl);
+
+#if defined DIM_NETHER
+    amb    = (fogColor * fogColor * 0.55 + NETHER_AMBIENT) * NETHER_BRIGHTNESS * (0.80 + 0.20 * NdotU);
+    direct = vec3(0.0);
+#elif defined DIM_END
+    amb    = END_AMBIENT * END_BRIGHTNESS * (0.72 + 0.28 * NdotU);
+    direct = vec3(0.0);
+#else
+    float sky  = lm.y;
+    float sky2 = sky * sky;
+    float li   = lightIntensity();
+    float nightScale = mix(1.0, NIGHT_BRIGHTNESS, vNight);
+
+    // Hemisphere sky light + warm ground bounce
+    amb  = vAmbient * ((0.62 + 0.38 * NdotU) * sky2 * AMBIENT_INTENSITY * nightScale);
+    amb += vLightColor * (li * 0.08 * sky2 * (0.5 - 0.5 * NdotU));
+
+    vec3  L     = shadowLightPosition * 0.01;
+    float NdotL = dot(N, L);
+    float diff;
+    if (mat > 3.5 && mat < 5.5) {
+        diff = NdotL * 0.35 + 0.65;                 // Leaves / vines: wrapped, translucent
+    } else {
+        diff = max(NdotL, 0.0);
+    }
+    direct = vLightColor * (li * diff);
+
+    #ifdef FOLIAGE_SSS
+    if (foliage) {
+        float VdotL = max(dot(normalize(viewPos), L), 0.0);
+        float v2 = VdotL * VdotL;
+        direct += vLightColor * (li * v2 * v2 * v2 * 0.65 * SSS_STRENGTH);
+    }
+    #endif
+
+    #ifdef SHADOWS_ACTIVE
+        direct *= clamp(sky * 4.0 - 0.6, 0.0, 1.0); // Light-leak guard for caves
+    #else
+        direct *= fakeShadow(sky);
+    #endif
+    direct *= mix(1.0, ao, 0.3 * AO_STRENGTH);
+#endif
+
+    amb   *= aoF;
+    amb   += block * aoF;
+    amb   += vec3(0.55, 0.62, 0.75) * (0.0105 * MIN_LIGHT);
+    amb   += vec3(nightVision * 0.35);
+}
+
+#endif

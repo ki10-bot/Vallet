@@ -1,0 +1,155 @@
+# Vallet Shaders - English
+
+# Profiles
+profile.INTEL_HD=Intel HD
+profile.comment.INTEL_HD=Intel HD 4000-620, GT 710/730, very old laptops. Pure vertex lighting.
+profile.INTEL_UHD=Intel UHD / Vega 3
+profile.comment.INTEL_UHD=Intel UHD 600-770, AMD Vega 3/6, Chromebooks, Steam Deck (10 W).
+profile.IRIS_XE=Iris Xe / Vega 8
+profile.comment.IRIS_XE=Intel Iris Xe, AMD Vega 7-11 (Ryzen APUs), MX 450.
+profile.APPLE_M1=Apple M1
+profile.comment.APPLE_M1=Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Full look without a shadow pass - nearly zero FPS loss. Default.
+profile.APPLE_PRO=M1 Pro / GTX 1650
+profile.comment.APPLE_PRO=Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Adds hard real-time shadows.
+profile.RTX_3060=RTX 3060
+profile.comment.RTX_3060=RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Soft shadows, sharpening.
+profile.RTX_4070=RTX 4070+
+profile.comment.RTX_4070=RTX 4070 and up, RX 7800 XT and up. Long shadows, entity shadows.
+
+# Screens
+screen.PERFORMANCE=Performance
+screen.PERFORMANCE.comment=Everything that costs FPS is here.
+screen.LIGHTING=Lighting
+screen.CAMERA=Camera & Color
+screen.ATMOSPHERE=Sky & Atmosphere
+screen.WATER=Water
+screen.WIND=Wind
+screen.DIMENSIONS=Nether & End
+
+# Options
+option.VALLET_VERSION=Vallet v1.0
+option.VALLET_VERSION.comment=Ultra-light shaders for weak hardware. Made for Minecraft 26.3 + Iris.
+value.VALLET_VERSION.1=1.0
+option.SHADOWS=Real-Time Shadows
+option.SHADOWS.comment=Renders the world a second time from the sun. Looks great, costs 20-40% FPS. Off = smart skylight-based shadows (free).
+option.SHADOW_FILTER=Shadow Softness
+option.SHADOW_FILTER.comment=Hard = 1 hardware-filtered tap. Soft = 4 taps, smoother edges.
+value.SHADOW_FILTER.0=Hard
+value.SHADOW_FILTER.1=Soft
+option.shadowMapResolution=Shadow Resolution
+option.shadowMapResolution.comment=Higher = sharper shadows, more VRAM and fill rate.
+option.shadowDistance=Shadow Distance
+option.shadowDistance.comment=How far real shadows reach. Beyond that, free skylight shadows take over seamlessly.
+option.SHADOW_DISTORT=Shadow Focus
+option.SHADOW_DISTORT.comment=Higher = sharper close to you, blurrier far away.
+option.SHADOW_ENTITIES=Entity Shadows
+option.SHADOW_ENTITIES.comment=Mobs, players and chests cast shadows. CPU heavy.
+option.WAVING=Waving Plants
+option.WAVING.comment=Wind moves plants (and leaves). Vertex-only, almost free.
+value.WAVING.0=Off
+value.WAVING.1=Plants
+value.WAVING.2=Plants + Leaves
+option.WATER_WAVES=Water Waves
+option.WATER_WAVES.comment=Number of analytic wave layers on the water surface.
+value.WATER_WAVES.0=Flat
+value.WATER_WAVES.1=Calm
+value.WATER_WAVES.2=Natural
+option.WATER_REFLECTIONS=Water Reflections
+option.WATER_REFLECTIONS.comment=Physically based Fresnel reflection of the sky plus sun glint. No screen-space reflections, no extra pass.
+option.WATER_DEPTH_FOG=Water Depth
+option.WATER_DEPTH_FOG.comment=Shallow water is crystal clear, deep water turns blue. Costs one depth read on water pixels.
+option.WET_SURFACES=Wet Surfaces
+option.WET_SURFACES.comment=Ground gets darker and reflects the sky while it rains.
+option.HAND_LIGHT=Held Light
+option.HAND_LIGHT.comment=Torches in your hand light up the world.
+option.FOLIAGE_SSS=Leaf Translucency
+option.FOLIAGE_SSS.comment=Sunlight glows through leaves and grass when you look towards the sun.
+option.CLOUD_MODE=Clouds
+option.CLOUD_MODE.comment=Fancy clouds are lit by the sun and fade into the haze.
+value.CLOUD_MODE.0=Off
+value.CLOUD_MODE.1=Fast
+value.CLOUD_MODE.2=Fancy
+option.SHARPEN=Sharpening
+option.SHARPEN.comment=Contrast adaptive sharpening. The only 'expensive' post effect (5 reads per pixel).
+option.SHARPEN_STRENGTH=Sharpen Strength
+option.VIGNETTE=Vignette
+option.VIGNETTE.comment=Subtle lens darkening towards the corners. Free.
+option.VIGNETTE_STRENGTH=Vignette Strength
+option.SUN_INTENSITY=Sunlight
+option.MOON_INTENSITY=Moonlight
+option.MOON_INTENSITY.comment=Moonlight also follows the moon phase: a full moon is 4x brighter than a new moon.
+option.AMBIENT_INTENSITY=Skylight
+option.AMBIENT_INTENSITY.comment=Light coming from the whole sky (fills shadows).
+option.NIGHT_BRIGHTNESS=Night Brightness
+option.MIN_LIGHT=Cave Minimum Light
+option.MIN_LIGHT.comment=Darkest possible light level in caves. 0 = pitch black.
+option.AO_STRENGTH=Ambient Occlusion
+option.AO_STRENGTH.comment=Strength of the smooth-lighting corner darkening.
+option.BLOCKLIGHT_TEMP=Torch Color
+option.BLOCKLIGHT_TEMP.comment=Color temperature of block light. 2800 K = real incandescent / candle light.
+value.BLOCKLIGHT_TEMP.2200=2200 K
+value.BLOCKLIGHT_TEMP.2500=2500 K
+value.BLOCKLIGHT_TEMP.2800=2800 K
+value.BLOCKLIGHT_TEMP.3100=3100 K
+value.BLOCKLIGHT_TEMP.3400=3400 K
+value.BLOCKLIGHT_TEMP.3700=3700 K
+value.BLOCKLIGHT_TEMP.4000=4000 K
+option.BLOCKLIGHT_INTENSITY=Torch Brightness
+option.EMISSIVE_STRENGTH=Glowing Blocks
+option.EMISSIVE_STRENGTH.comment=Bright parts of light sources (flames, lava, glowstone) glow.
+option.SSS_STRENGTH=Translucency Strength
+option.FAKE_SHADOW_START=Skylight Shadow Edge
+option.FAKE_SHADOW_START.comment=Without real-time shadows: below this skylight level the sun is considered blocked.
+option.PLANT_SHADING=Plant Shading
+option.PLANT_SHADING.comment=Realistic = grass is lit like the ground it grows on (no dark sides).
+value.PLANT_SHADING.0=Vanilla
+value.PLANT_SHADING.1=Realistic
+option.TONEMAP=Film Curve
+option.TONEMAP.comment=How bright light is compressed to your screen.
+value.TONEMAP.0=ACES Film
+value.TONEMAP.1=Hable Filmic
+value.TONEMAP.2=Soft
+option.EXPOSURE=Exposure
+option.AUTO_EXPOSURE=Eye Adaptation
+option.AUTO_EXPOSURE.comment=How much your eyes adapt to caves and night. Free: driven by skylight, no screen readback.
+option.WHITE_BALANCE=White Balance
+option.WHITE_BALANCE.comment=Negative = cooler, positive = warmer.
+value.WHITE_BALANCE.-3=Cold
+value.WHITE_BALANCE.-2=Cool
+value.WHITE_BALANCE.-1=Slightly Cool
+value.WHITE_BALANCE.0=Neutral
+value.WHITE_BALANCE.1=Slightly Warm
+value.WHITE_BALANCE.2=Warm
+value.WHITE_BALANCE.3=Hot
+option.SATURATION=Saturation
+option.CONTRAST=Contrast
+option.FOG_DENSITY=Haze Density
+option.FOG_DENSITY.comment=Atmospheric haze. Thicker in the morning and in rain.
+option.FOG_HEIGHT_FALLOFF=Haze Height Falloff
+option.FOG_HEIGHT_FALLOFF.comment=How fast the haze thins out on mountains.
+option.BORDER_FOG=Border Fog
+option.BORDER_FOG.comment=Hides the edge of the render distance.
+option.BORDER_FOG_START=Border Fog Start
+option.SKY_BRIGHTNESS=Sky Brightness
+option.SUNSET_STRENGTH=Sunset Glow
+option.SUN_BRIGHTNESS=Sun & Moon Disc
+option.STAR_BRIGHTNESS=Stars
+option.CLOUD_OPACITY=Cloud Opacity
+option.CLOUD_BRIGHTNESS=Cloud Brightness
+option.RAIN_OPACITY=Rain Opacity
+option.sunPathRotation=Sun Angle
+option.sunPathRotation.comment=Tilts the sun path like at real latitudes. 0 = vanilla.
+option.WATER_STYLE=Water Style
+value.WATER_STYLE.0=Clear (realistic)
+value.WATER_STYLE.1=Vanilla Texture
+option.WATER_CLARITY=Water Clarity
+option.WATER_BIOME_TINT=Biome Water Color
+option.UNDERWATER_FOG=Underwater Fog
+option.WAVE_HEIGHT=Wave Height
+option.WAVE_SPEED=Wave Speed
+option.WIND_STRENGTH=Wind Strength
+option.WIND_STRENGTH.comment=Wind gets stronger in thunderstorms automatically.
+option.WIND_SPEED=Wind Speed
+option.NETHER_FOG=Nether Fog
+option.NETHER_BRIGHTNESS=Nether Brightness
+option.END_BRIGHTNESS=End Brightness
