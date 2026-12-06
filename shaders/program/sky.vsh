@@ -21,3 +21,4 @@ void main() {
     gl_Position = gl_ModelViewProjectionMatrix * v;
     glcolor     = gl_Color;
 }
+

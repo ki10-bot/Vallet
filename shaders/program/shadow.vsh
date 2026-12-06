@@ -36,3 +36,4 @@ void main() {
     gl_Position     = gl_ProjectionMatrix * pos;
     gl_Position.xyz = distortShadow(gl_Position.xyz);
 }
+

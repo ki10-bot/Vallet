@@ -82,3 +82,4 @@ vec4 valletFog(vec3 viewPos, vec3 worldPos) {
 }
 
 #endif
+

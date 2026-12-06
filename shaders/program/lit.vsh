@@ -147,3 +147,4 @@ void main() {
     lightDirect = direct;
     fogData     = valletFog(viewPos, playerPos + cameraPosition);
 }
+

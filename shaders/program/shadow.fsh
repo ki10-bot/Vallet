@@ -14,3 +14,4 @@ void main() {
     if (a < 0.1) discard;
     gl_FragData[0] = vec4(1.0);
 }
+

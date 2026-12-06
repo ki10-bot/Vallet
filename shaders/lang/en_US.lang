@@ -209,3 +209,4 @@ option.LIGHT_QUALITY.comment=Fast = lighting per vertex. Soft = light curves per
 value.LIGHT_QUALITY.0=Fast
 value.LIGHT_QUALITY.1=Soft
 value.LIGHT_QUALITY.2=Softest
+

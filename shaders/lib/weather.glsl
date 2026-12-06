@@ -48,3 +48,4 @@ vec2 rippleGrad(vec2 worldXZ, float time) {
 }
 
 #endif
+
