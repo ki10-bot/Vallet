@@ -1,0 +1,155 @@
+# Vallet Shaders - Deutsch
+
+# Profiles
+profile.INTEL_HD=Intel HD
+profile.comment.INTEL_HD=Intel HD 4000-620, GT 710/730, sehr alte Laptops. Reine Vertex-Beleuchtung.
+profile.INTEL_UHD=Intel UHD / Vega 3
+profile.comment.INTEL_UHD=Intel UHD 600-770, AMD Vega 3/6, Chromebooks, Steam Deck (10 W).
+profile.IRIS_XE=Iris Xe / Vega 8
+profile.comment.IRIS_XE=Intel Iris Xe, AMD Vega 7-11 (Ryzen-APUs), MX 450.
+profile.APPLE_M1=Apple M1
+profile.comment.APPLE_M1=Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Voller Look ohne Schatten-Pass - nahezu kein FPS-Verlust. Standard.
+profile.APPLE_PRO=M1 Pro / GTX 1650
+profile.comment.APPLE_PRO=Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Fügt harte Echtzeit-Schatten hinzu.
+profile.RTX_3060=RTX 3060
+profile.comment.RTX_3060=RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Weiche Schatten, Schärfen.
+profile.RTX_4070=RTX 4070+
+profile.comment.RTX_4070=RTX 4070 und höher, RX 7800 XT und höher. Lange Schatten, Entity-Schatten.
+
+# Screens
+screen.PERFORMANCE=Leistung
+screen.PERFORMANCE.comment=Alles, was FPS kostet, ist hier.
+screen.LIGHTING=Beleuchtung
+screen.CAMERA=Kamera & Farbe
+screen.ATMOSPHERE=Himmel & Atmosphäre
+screen.WATER=Wasser
+screen.WIND=Wind
+screen.DIMENSIONS=Nether & End
+
+# Options
+option.VALLET_VERSION=Vallet v1.0
+option.VALLET_VERSION.comment=Ultraleichte Shader für schwache Hardware. Für Minecraft 26.3 + Iris.
+value.VALLET_VERSION.1=1.0
+option.SHADOWS=Echtzeit-Schatten
+option.SHADOWS.comment=Rendert die Welt ein zweites Mal aus Sicht der Sonne. Sieht super aus, kostet 20-40% FPS. Aus = intelligente Himmelslicht-Schatten (kostenlos).
+option.SHADOW_FILTER=Schatten-Weichheit
+option.SHADOW_FILTER.comment=Hart = 1 hardwaregefilterter Zugriff. Weich = 4 Zugriffe, glattere Kanten.
+value.SHADOW_FILTER.0=Hart
+value.SHADOW_FILTER.1=Weich
+option.shadowMapResolution=Schatten-Auflösung
+option.shadowMapResolution.comment=Höher = schärfere Schatten, mehr VRAM und Füllrate.
+option.shadowDistance=Schatten-Distanz
+option.shadowDistance.comment=Wie weit Echtzeit-Schatten reichen. Danach übernehmen nahtlos die kostenlosen Himmelslicht-Schatten.
+option.SHADOW_DISTORT=Schatten-Fokus
+option.SHADOW_DISTORT.comment=Höher = schärfer in deiner Nähe, unschärfer in der Ferne.
+option.SHADOW_ENTITIES=Entity-Schatten
+option.SHADOW_ENTITIES.comment=Mobs, Spieler und Truhen werfen Schatten. CPU-lastig.
+option.WAVING=Wehende Pflanzen
+option.WAVING.comment=Wind bewegt Pflanzen (und Blätter). Nur Vertex-Shader, fast kostenlos.
+value.WAVING.0=Aus
+value.WAVING.1=Pflanzen
+value.WAVING.2=Pflanzen + Blätter
+option.WATER_WAVES=Wasserwellen
+option.WATER_WAVES.comment=Anzahl der analytischen Wellenschichten auf der Wasseroberfläche.
+value.WATER_WAVES.0=Flach
+value.WATER_WAVES.1=Ruhig
+value.WATER_WAVES.2=Natürlich
+option.WATER_REFLECTIONS=Wasser-Reflexionen
+option.WATER_REFLECTIONS.comment=Physikalisch korrekte Fresnel-Spiegelung des Himmels plus Sonnenglitzern. Keine Screen-Space-Reflexionen, kein Zusatz-Pass.
+option.WATER_DEPTH_FOG=Wassertiefe
+option.WATER_DEPTH_FOG.comment=Flaches Wasser ist glasklar, tiefes wird blau. Kostet einen Tiefenzugriff pro Wasserpixel.
+option.WET_SURFACES=Nasse Oberflächen
+option.WET_SURFACES.comment=Boden wird bei Regen dunkler und spiegelt den Himmel.
+option.HAND_LIGHT=Licht in der Hand
+option.HAND_LIGHT.comment=Fackeln in der Hand beleuchten die Welt.
+option.FOLIAGE_SSS=Blatt-Transluzenz
+option.FOLIAGE_SSS.comment=Sonnenlicht scheint durch Blätter und Gras, wenn du Richtung Sonne schaust.
+option.CLOUD_MODE=Wolken
+option.CLOUD_MODE.comment=Schöne Wolken werden von der Sonne beleuchtet und verblassen im Dunst.
+value.CLOUD_MODE.0=Aus
+value.CLOUD_MODE.1=Schnell
+value.CLOUD_MODE.2=Schön
+option.SHARPEN=Schärfen
+option.SHARPEN.comment=Kontrastadaptives Schärfen. Der einzige 'teure' Post-Effekt (5 Zugriffe pro Pixel).
+option.SHARPEN_STRENGTH=Schärfe-Stärke
+option.VIGNETTE=Vignette
+option.VIGNETTE.comment=Dezente Objektiv-Abdunklung zu den Ecken. Kostenlos.
+option.VIGNETTE_STRENGTH=Vignetten-Stärke
+option.SUN_INTENSITY=Sonnenlicht
+option.MOON_INTENSITY=Mondlicht
+option.MOON_INTENSITY.comment=Mondlicht folgt auch der Mondphase: Vollmond ist 4x heller als Neumond.
+option.AMBIENT_INTENSITY=Himmelslicht
+option.AMBIENT_INTENSITY.comment=Licht vom gesamten Himmel (hellt Schatten auf).
+option.NIGHT_BRIGHTNESS=Nacht-Helligkeit
+option.MIN_LIGHT=Höhlen-Mindestlicht
+option.MIN_LIGHT.comment=Dunkelste mögliche Helligkeit in Höhlen. 0 = stockfinster.
+option.AO_STRENGTH=Umgebungsverdeckung
+option.AO_STRENGTH.comment=Stärke der Eckenabdunklung durch weiches Licht.
+option.BLOCKLIGHT_TEMP=Fackel-Farbe
+option.BLOCKLIGHT_TEMP.comment=Farbtemperatur des Blocklichts. 2800 K = echte Glühbirne / Kerzenlicht.
+value.BLOCKLIGHT_TEMP.2200=2200 K
+value.BLOCKLIGHT_TEMP.2500=2500 K
+value.BLOCKLIGHT_TEMP.2800=2800 K
+value.BLOCKLIGHT_TEMP.3100=3100 K
+value.BLOCKLIGHT_TEMP.3400=3400 K
+value.BLOCKLIGHT_TEMP.3700=3700 K
+value.BLOCKLIGHT_TEMP.4000=4000 K
+option.BLOCKLIGHT_INTENSITY=Fackel-Helligkeit
+option.EMISSIVE_STRENGTH=Leuchtende Blöcke
+option.EMISSIVE_STRENGTH.comment=Helle Teile von Lichtquellen (Flammen, Lava, Glowstone) leuchten.
+option.SSS_STRENGTH=Transluzenz-Stärke
+option.FAKE_SHADOW_START=Himmelslicht-Schattengrenze
+option.FAKE_SHADOW_START.comment=Ohne Echtzeit-Schatten: Unter diesem Himmelslicht-Wert gilt die Sonne als verdeckt.
+option.PLANT_SHADING=Pflanzen-Schattierung
+option.PLANT_SHADING.comment=Realistisch = Gras wird wie der Boden beleuchtet, auf dem es wächst (keine dunklen Seiten).
+value.PLANT_SHADING.0=Vanilla
+value.PLANT_SHADING.1=Realistisch
+option.TONEMAP=Filmkurve
+option.TONEMAP.comment=Wie helles Licht auf deinen Bildschirm komprimiert wird.
+value.TONEMAP.0=ACES Film
+value.TONEMAP.1=Hable Filmisch
+value.TONEMAP.2=Weich
+option.EXPOSURE=Belichtung
+option.AUTO_EXPOSURE=Augen-Anpassung
+option.AUTO_EXPOSURE.comment=Wie stark sich die Augen an Höhlen und Nacht anpassen. Kostenlos: über Himmelslicht, kein Bildschirm-Auslesen.
+option.WHITE_BALANCE=Weißabgleich
+option.WHITE_BALANCE.comment=Negativ = kühler, positiv = wärmer.
+value.WHITE_BALANCE.-3=Kalt
+value.WHITE_BALANCE.-2=Kühl
+value.WHITE_BALANCE.-1=Leicht kühl
+value.WHITE_BALANCE.0=Neutral
+value.WHITE_BALANCE.1=Leicht warm
+value.WHITE_BALANCE.2=Warm
+value.WHITE_BALANCE.3=Heiß
+option.SATURATION=Sättigung
+option.CONTRAST=Kontrast
+option.FOG_DENSITY=Dunst-Dichte
+option.FOG_DENSITY.comment=Atmosphärischer Dunst. Morgens und bei Regen dichter.
+option.FOG_HEIGHT_FALLOFF=Dunst-Höhenabfall
+option.FOG_HEIGHT_FALLOFF.comment=Wie schnell der Dunst auf Bergen dünner wird.
+option.BORDER_FOG=Randnebel
+option.BORDER_FOG.comment=Versteckt den Rand der Sichtweite.
+option.BORDER_FOG_START=Randnebel-Beginn
+option.SKY_BRIGHTNESS=Himmels-Helligkeit
+option.SUNSET_STRENGTH=Sonnenuntergangs-Glühen
+option.SUN_BRIGHTNESS=Sonnen- & Mondscheibe
+option.STAR_BRIGHTNESS=Sterne
+option.CLOUD_OPACITY=Wolken-Deckkraft
+option.CLOUD_BRIGHTNESS=Wolken-Helligkeit
+option.RAIN_OPACITY=Regen-Deckkraft
+option.sunPathRotation=Sonnenwinkel
+option.sunPathRotation.comment=Neigt die Sonnenbahn wie auf echten Breitengraden. 0 = Vanilla.
+option.WATER_STYLE=Wasser-Stil
+value.WATER_STYLE.0=Klar (realistisch)
+value.WATER_STYLE.1=Vanilla-Textur
+option.WATER_CLARITY=Wasser-Klarheit
+option.WATER_BIOME_TINT=Biom-Wasserfarbe
+option.UNDERWATER_FOG=Unterwasser-Nebel
+option.WAVE_HEIGHT=Wellenhöhe
+option.WAVE_SPEED=Wellen-Tempo
+option.WIND_STRENGTH=Wind-Stärke
+option.WIND_STRENGTH.comment=Wind wird bei Gewitter automatisch stärker.
+option.WIND_SPEED=Wind-Tempo
+option.NETHER_FOG=Nether-Nebel
+option.NETHER_BRIGHTNESS=Nether-Helligkeit
+option.END_BRIGHTNESS=End-Helligkeit

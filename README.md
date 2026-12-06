@@ -1,1 +1,85 @@
-# Vallet
+# Vallet Shaders
+
+**Sehr leicht, sehr realistisch.** Ein Shaderpack für **Minecraft 26.3 + Iris**, gebaut für schwache Rechner.
+Ziel: Auf einem Apple M1 soll er praktisch keine FPS kosten. Auf Intel-HD-Grafik soll er noch laufen.
+
+> Geschwindigkeit geht vor Schönheit. Schönheit kommt aus guter Kalibrierung, nicht aus teuren Effekten.
+
+---
+
+## Was Vallet anders macht
+
+Vallet ist nach dem Lesen des Quellcodes von **MakeUp UltraFast** (v9.6), **Mellow** (über den Fork ArkX)
+und von **Iris 26.3** selbst entstanden. Die besten Ideen wurden übernommen. Was Leistung kostet, wurde gestrichen.
+
+| | MakeUp UltraFast | Mellow / ArkX | **Vallet** |
+|---|---|---|---|
+| Vollbild-Passes | 6 (prepare, deferred, composite 0–2, final) | bis zu 16 (deferred 0–1, composite 1–13, final), teils abschaltbar | **1** (final, ersetzt nur Iris' eigene Kopie) |
+| Render-Targets | mehrere (colortex1, 4, …) | mehrere | **1** (colortex0, RGBA8) |
+| Beleuchtung | pro Vertex | deferred (pro Pixel) | **pro Vertex** |
+| Zeit-/Wetterfarben | pro Vertex/Pixel berechnet | teils Custom Uniforms | **einmal pro Frame auf der CPU** (Custom Uniforms) |
+| Himmel | eigener prepare-Pass | Vollbild-Shader | **nur im Sky-Mesh** (~20 ALU), Horizont per Vertex-Trick geschlossen |
+| Schatten im Standardprofil | an | an | **aus** (Himmelslicht-Schatten, kostenlos). Echte Schatten ab Profil „M1 Pro“ |
+| Dimensionen | Laufzeit-Checks | Laufzeit-Checks | **Compile-Zeit** (`world-1/`, `world1/`): null Kosten |
+
+### Kosten pro Pixel (Terrain, Standardprofil)
+1 Textur-Read · 1 Multiply-Add für das Licht · Filmkurve · Nebel-Mix.
+Mehr nicht. Licht, Nebelfarbe, Nebeldichte, Wind, Nässe und Schattenkoordinaten entstehen im **Vertex-Shader**.
+Minecraft-Blockflächen sind flach, deshalb sieht das genauso aus wie Pro-Pixel-Licht.
+
+## Features (alle billig)
+- **Physikalisch motivierte Sonne:** Die Lichtfarbe folgt aus der Beer-Lambert-Transmission durch die Luftmasse. Mittags weißes Licht, abends goldenes, dann orangefarbenes.
+- **Analytischer Himmel:** Rayleigh-Verlauf, Mie-Aureole um die Sonne, Nachglühen nach Sonnenuntergang, Mondschein-Halo. Dithering verhindert Banding.
+- **Mondphasen:** Vollmond ist 4× heller als Neumond.
+- **Augen-Anpassung:** Gesteuert über das Himmelslicht an der Kamera. Kein Auslesen des Bildschirms, keine Mipmaps.
+- **Wasser in einem einzigen Pass:**
+  - analytische Wellen mit Domain-Warp, keine sichtbare Wiederholung
+  - Schlick-Fresnel gegen den echten Himmel und Sonnenglitzern
+  - Tiefen-Absorption: flaches Wasser ist klar, tiefes blau
+  - Snell-Fenster und Totalreflexion von unten
+- **Glas und Eis** spiegeln den Himmel per Fresnel.
+- **Nasse Oberflächen bei Regen:** dunklerer Boden mit Himmelsglanz.
+- **Blatt-Transluzenz (SSS),** wehende Pflanzen mit Böen. Die Schatten wehen mit.
+- **Fackel-Licht in Kelvin:** 2800 K, also echtes Glühlampenlicht, mit realistischem Abfall.
+- **Leuchtende Blöcke:** Nur die hellen Texel leuchten (die Flamme, nicht der Stiel).
+- **Licht in der Hand,** Morgennebel, dichterer Dunst bei Regen, Höhennebel, Randnebel.
+- **Beleuchtete 3D-Wolken.** In 26.x baut Iris die Wolken prozedural, Vallet nutzt die echten Normalen.
+- **Optionale Echtzeit-Schatten:**
+  - Normal-Offset-Bias nach Texelgröße, also keine Schattenakne
+  - Hardware-PCF
+  - nahtloser Übergang zu den kostenlosen Himmelslicht-Schatten
+- **Filmkurven:** ACES, Hable oder Soft. Dazu Weißabgleich, Sättigung und Kontrast.
+- **Optionales CAS-Schärfen,** kostenlose Vignette.
+- **Eigene Nether- und End-Looks.**
+
+## Profile: nach Hardware statt Low/Medium/High
+Wähle einfach den Chip, den du hast. Jedes Profil baut auf dem vorherigen auf.
+
+| Profil | Typische Hardware | Was dazukommt |
+|---|---|---|
+| **Intel HD** | Intel HD 4000–620, GT 710/730, sehr alte Laptops | Reine Vertex-Beleuchtung, ruhiges Wasser, schnelle Wolken |
+| **Intel UHD / Vega 3** | Intel UHD 600–770, AMD Vega 3/6, Chromebooks, Steam Deck (10 W) | Wehende Pflanzen, Wasser-Reflexionen, Randnebel |
+| **Iris Xe / Vega 8** | Intel Iris Xe, Vega 7–11 (Ryzen-APUs), MX 450 | Natürliche Wellen, Wassertiefe, Blatt-Transluzenz, 3D-Wolken, Vignette |
+| **Apple M1** *(Standard)* | M1/M2/M3, Radeon 680M/780M, GTX 1050 | Nasse Oberflächen. Voller Look ohne Schatten-Pass |
+| **M1 Pro / GTX 1650** | M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380 | Harte Echtzeit-Schatten (1024 px, 64 Blöcke), wehende Blätter |
+| **RTX 3060** | RTX 2060/3060, RX 6600/7600, Arc A750, M Max | Weiche Schatten (1536 px, 96 Blöcke), Schärfen |
+| **RTX 4070+** | RTX 4070 und höher, RX 7800 XT und höher | 2048 px, 128 Blöcke, Entity-Schatten |
+
+## Installation
+1. Installiere Minecraft **26.3** mit **Iris** (Fabric oder NeoForge).
+2. Packe den Ordner `shaders/` als ZIP, zum Beispiel `Vallet.zip`, sodass `shaders/` in der ZIP auf oberster Ebene liegt. Lege die ZIP in `.minecraft/shaderpacks/`.
+3. Öffne *Optionen → Grafik → Shader-Pakete → Vallet*. Wähle unter **Profil** deinen Chip.
+
+## Aufbau
+```
+shaders/
+├─ shaders.properties   Profile, Menü und Custom Uniforms (CPU-Seite der Beleuchtung)
+├─ block.properties     Materialien: Pflanzen, Blätter, Wasser, Lichtquellen, Glas
+├─ lib/                 settings, common (Filmkurve, Himmel), light, fog, shadow, wind
+├─ program/             die eigentlichen Shader: lit, water, sky, skytex, clouds, unlit, shadow, final
+├─ gbuffers_*.?sh       dünne Wrapper (Overworld und Mod-Dimensionen)
+├─ world-1/  world1/    dieselben Wrapper für Nether und End (Defines zur Compile-Zeit)
+└─ lang/                Deutsch und Englisch
+```
+Alle 440 Programm-Varianten (3 Dimensionen × 4 Optionssätze) kompilieren und linken fehlerfrei mit `glslangValidator`.
+Getestet wurden sie mit simulierten Iris-Makros.
