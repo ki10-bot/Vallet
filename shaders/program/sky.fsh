@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - sky.fsh (gbuffers_skybasic)
-    Analytic Rayleigh/Mie style sky, ~20 ALU per pixel, dithered to kill
-    8-bit banding. Stars from vanilla, vanilla sunset fan replaced.
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
@@ -24,7 +18,7 @@ in vec4 glcolor;
 /* DRAWBUFFERS:0 */
 void main() {
 #ifdef DIM_OVERWORLD
-    if (renderStage == MC_RENDER_STAGE_SUNSET) discard;   // our sky has its own sunset
+    if (renderStage == MC_RENDER_STAGE_SUNSET) discard;
 
     if (renderStage == MC_RENDER_STAGE_STARS) {
         float a = glcolor.a * STAR_BRIGHTNESS * (1.0 - rainStrength);

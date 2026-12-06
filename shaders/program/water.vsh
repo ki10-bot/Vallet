@@ -1,8 +1,3 @@
-/*
-    Vallet Shaders - water.vsh
-    Used by: gbuffers_water (water, stained glass, ice, portals ...)
-*/
-
 #define VALLET_VERTEX
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
@@ -32,7 +27,7 @@ out float specMask;
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     vec2 lm  = valletLightmap();
-    tint     = vec4(gl_Color.rgb, 1.0);   // separateAo puts AO into alpha - ignore it for translucents
+    tint     = vec4(gl_Color.rgb, 1.0);
     mat      = max(mc_Entity.x - 10000.0, 0.0);
     skyLight = lm.y;
 

@@ -1,15 +1,9 @@
-/*
-    Vallet Shaders - shadow.vsh
-    Only compiled into the overworld. Disabled entirely (program.shadow.enabled)
-    when SHADOWS is off, so the default profile has no shadow pass at all.
-*/
-
 #define VALLET_VERTEX
 #include "/lib/settings.glsl"
 #include "/lib/shadow.glsl"
 #include "/lib/wind.glsl"
 
-uniform mat4  shadowModelViewInverse;   // pos is in shadow view space here
+uniform mat4  shadowModelViewInverse;
 uniform vec3  cameraPosition;
 uniform float rainStrength;
 uniform int   renderStage;

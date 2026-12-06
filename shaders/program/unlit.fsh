@@ -1,7 +1,3 @@
-/*
-    Vallet Shaders - unlit.fsh
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 

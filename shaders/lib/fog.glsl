@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - fog.glsl
-    Per-vertex fog. Returns display-space fog color (already tone mapped,
-    so it matches the sky pixel-perfectly) in .rgb and the blend in .a.
-*/
-
 #ifndef VALLET_FOG
 #define VALLET_FOG
 
@@ -22,8 +16,6 @@ vec3 waterFogLinear() {
 #endif
 }
 
-/* Fog for a medium the camera is inside of (water / lava / snow / blindness).
-   Returns a < 0 when the camera is in clear air. */
 vec4 mediumFog(float dist) {
     vec4 f = vec4(0.0, 0.0, 0.0, -1.0);
     if (isEyeInWater == 1) {
@@ -43,8 +35,6 @@ vec4 mediumFog(float dist) {
 }
 
 #if defined DIM_OVERWORLD
-/* Extra haze from the climate: rain, thunder, sand and snow storms.
-   Level 3 adds slowly drifting gusts (evaluated per vertex = free). */
 float weatherFog(vec3 worldPos) {
     float d = (vRain * 0.0105 + vThunder * 0.004) * W_FOG;
     #ifdef STORMS_ON
@@ -68,7 +58,7 @@ vec4 valletFog(vec3 viewPos, vec3 worldPos) {
     vec4  fog;
 
 #if defined DIM_NETHER
-    fog.rgb = fogColor;   // Matches the vanilla clear color exactly
+    fog.rgb = fogColor;
     fog.a   = 1.0 - exp2(-dist * 0.0105 * NETHER_FOG);
 #elif defined DIM_END
     fog.rgb = valletTonemap(END_FOG * END_BRIGHTNESS);
