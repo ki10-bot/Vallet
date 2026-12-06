@@ -13,7 +13,7 @@
       <p><em>The little brother of <a href="https://github.com/ki10-bot/Vexar">Vexar</a></em></p>
     </td>
     <td width="36%" valign="middle" align="center">
-      <img src="assets/vallet-logo.webp" alt="Vallet logo – a latte-coloured V with the sun rising behind it" width="300"/>
+      <img src="assets/vallet-logo.webp" alt="Vallet logo – a latte-coloured V, backlit by a warm sun with soft light rays" width="300"/>
     </td>
   </tr>
 </table>
