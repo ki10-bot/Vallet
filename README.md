@@ -49,10 +49,18 @@ Minecraft-Blockflächen sind flach, deshalb sieht das genauso aus wie Pro-Pixel-
 - **Leuchtende Blöcke:** Nur die hellen Texel leuchten (die Flamme, nicht der Stiel).
 - **Licht in der Hand,** Morgennebel, dichterer Dunst bei Regen, Höhennebel, Randnebel.
 - **Beleuchtete 3D-Wolken.** In 26.x baut Iris die Wolken prozedural, Vallet nutzt die echten Normalen.
-- **Optionale Echtzeit-Schatten:**
-  - Normal-Offset-Bias nach Texelgröße, also keine Schattenakne
-  - Hardware-PCF
-  - nahtloser Übergang zu den kostenlosen Himmelslicht-Schatten
+- **Echte Schatten ab Profil „M1 Pro“ (Medium), die mit jedem Profil besser werden:**
+  - Blöcke, Mobs und der Spieler werfen echte Schatten statt des Vanilla-Flecks.
+  - 4 Filterstufen: Hart (1 Zugriff), Weich (4), Glatt (8 rotierte Poisson-Zugriffe) und Kontakt (PCSS).
+  - PCSS auf Ultra: Schatten sind scharf, wo ein Objekt den Boden berührt, und werden mit dem Abstand weicher, wie bei echtem Sonnenlicht. Vollständig beleuchtete Pixel brechen nach der Blocker-Suche ab und kosten fast nichts.
+  - Die Verzerrung wird pro Pixel berechnet, der Normal-Offset-Bias nach Texelgröße. Dadurch gibt es keine Schattenakne und kein Peter-Panning.
+  - Nahtloser Übergang zu den kostenlosen Himmelslicht-Schatten.
+- **Gerichtetes Himmelslicht:** Die Seite zur Sonne ist heller, und die vier Blockseiten sind unterschiedlich offen. Jede Fläche eines Blocks sieht anders aus, nichts wirkt mehr „von allen Seiten beleuchtet“.
+- **Kein Blenden:**
+  - Sehr helle Texturen wie Sand, Schnee und Quarz werden auf echte Albedo-Werte gebracht.
+  - Die Filmkurve hat eine weiche Schulter für Spitzlichter.
+  - Tagsüber ist der Fuß der Kurve weich, damit Schatten Zeichnung behalten.
+- **Realistische Sonne:** Sonne und Mond sind standardmäßig 0,4× so groß wie in Vanilla (dort ist die Sonne etwa 30× größer als die echte). Der eckige Vanilla-Halo wird ausgeblendet, die physikalische Aureole des Himmels übernimmt.
 - **Filmkurven:** ACES, Hable oder Soft. Dazu Weißabgleich, Sättigung und Kontrast.
 - **Optionales CAS-Schärfen,** kostenlose Vignette.
 - **Eigene Nether- und End-Looks.**
@@ -68,9 +76,9 @@ Jedes Profil baut auf dem vorherigen auf. **Alle Profile haben denselben abgesti
 | **Intel UHD / Vega 6** | Big Potato | Intel UHD 600–770, Vega 6, Chromebooks, Steam Deck (10 W) | Wehende Pflanzen, Wasser-Reflexionen, Randnebel |
 | **Iris Xe / Vega 8** | Potato | Intel Iris Xe, Vega 7–11 (Ryzen-APUs), MX 450 | Natürliche Wellen, Wassertiefe, Blatt-Transluzenz, 3D-Wolken, Vignette |
 | **Apple M1** *(Standard)* | Low | M1/M2/M3, Radeon 680M/780M, GTX 1050 | Nasse Oberflächen. Voller Look ohne Schatten-Pass |
-| **M1 Pro / GTX 1650** | Medium | M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380 | Harte Echtzeit-Schatten (1024 px, 64 Blöcke), wehende Blätter |
-| **RTX 3060** | High | RTX 2060/3060, RX 6600/7600, Arc A750, M Max | Weiche Schatten (1536 px, 96 Blöcke), Schärfen |
-| **RTX 4070+** | Ultra | RTX 4070 und höher, RX 7800 XT und höher | 2048 px, 128 Blöcke, Entity-Schatten |
+| **M1 Pro / GTX 1650** | Medium | M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380 | Echte Schatten von Blöcken, Mobs und Spieler (1024 px, 64 Blöcke, weich mit 4 Zugriffen), wehende Blätter |
+| **RTX 3060** | High | RTX 2060/3060, RX 6600/7600, Arc A750, M Max | 2048 px auf 96 Blöcke (2,4× schärfer), glatter Filter mit 8 Zugriffen, größere Entity-Reichweite, Schärfen |
+| **RTX 4070+** | Ultra | RTX 4070 und höher, RX 7800 XT und höher | 3072 px auf 128 Blöcke, PCSS-Kontaktschatten, Entity-Schatten bis ~77 Blöcke |
 
 ## Installation
 1. Installiere Minecraft **26.3** mit **Iris** (Fabric oder NeoForge).
@@ -88,5 +96,5 @@ shaders/
 ├─ world-1/  world1/    dieselben Wrapper für Nether und End (Defines zur Compile-Zeit)
 └─ lang/                Deutsch und Englisch
 ```
-Alle 440 Programm-Varianten (3 Dimensionen × 4 Optionssätze) kompilieren und linken fehlerfrei mit `glslangValidator`.
-Getestet wurden sie mit simulierten Iris-Makros.
+Alle 660 Shader-Stufen (3 Dimensionen × 6 Optionssätze, darunter jedes Schattenprofil) kompilieren und linken fehlerfrei mit `glslangValidator`, getestet mit simulierten Iris-Makros.
+Prüfen lässt sich das selbst mit `python3 tools/validate.py`. Das Skript kontrolliert außerdem, dass jedes Profil nur gültige Werte nutzt.

@@ -129,9 +129,12 @@ void main() {
             // Without screen-space reflections the real scene (trees, hills) would be
             // replaced by bright sky -> that is what makes water look like plastic.
             // Darken low reflection angles where terrain would normally be seen.
+            // Grazing rays see distant land / forest, not the bright pale horizon:
+            // fade them to a dim, slightly blue-green landscape tone instead of
+            // greying out the sky (that grey was the "milky / whitish" water).
             float upR  = dot(R, upV);
-            float occl = mix(0.45, 1.0, clamp(upR * 4.0, 0.0, 1.0));
-            refl = valletSky(R, false) * (mix(0.04, 1.0, sky2) * occl);
+            vec3  land = mix(vSkyHorizon, vSkyZenith, 0.6) * vec3(0.26, 0.31, 0.30);
+            refl = mix(land, valletSky(R, false), clamp(upR * 3.0, 0.0, 1.0)) * mix(0.04, 1.0, sky2);
             vec3  L     = shadowLightPosition * 0.01;
             float RdotL = max(dot(R, L), 0.0);
             // Only a tight sun glint - the old broad lobe was the "plastic film"
@@ -139,7 +142,9 @@ void main() {
 #else
             refl = mix(vSkyHorizon, vSkyZenith, 0.4) * (sky2 * 0.7);
 #endif
-            F *= WATER_REFLECT;
+            // Wavy water never becomes a perfect mirror: the micro facets average
+            // the Fresnel peak down at grazing angles.
+            F = min(F, 0.72) * WATER_REFLECT;
         }
 
         alpha = aBody + (1.0 - aBody) * F;
@@ -149,7 +154,7 @@ void main() {
         vec4 albedo = tex * tint;
         vec3 light  = lightAmb + direct;
         if (abs(mat - 20.0) < 0.5) light += EMISSIVE_STRENGTH * 1.6;
-        col   = albedo.rgb * albedo.rgb * light;
+        col   = valletAlbedo(albedo.rgb) * light;
         alpha = albedo.a;
 
         if (abs(mat - 50.0) < 0.5 && isEyeInWater == 0) {

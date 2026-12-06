@@ -99,10 +99,21 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
     // Hemisphere sky light + warm ground bounce
     amb  = vAmbient * ((0.62 + 0.38 * NdotU) * sky2 * AMBIENT_INTENSITY * nightScale);
     amb += vLightColor * (li * 0.08 * sky2 * (0.5 - 0.5 * NdotU));
-    if (foliage) amb *= 0.78;   // a canopy / grass tuft only sees part of the sky
-
     vec3  L     = shadowLightPosition * 0.01;
     float NdotL = dot(N, L);
+
+    if (foliage) {
+        amb *= 0.78;            // a canopy / grass tuft only sees part of the sky
+    } else {
+        /* Directional sky: the half of the sky around the sun is brighter, and
+           the four side directions are not equally open (like real terrain
+           and like vanilla's per-axis face shading, which Iris turns off).
+           Every face of a block now reads differently - no more "lit from
+           all sides". Per vertex, ~6 ALU. */
+        vec3 Nw = mat3(gbufferModelViewInverse) * N;
+        amb *= (0.80 + 0.20 * clamp(NdotL * 0.5 + 0.5, 0.0, 1.0))
+             * (1.0 - 0.16 * Nw.x * Nw.x - 0.07 * Nw.z * Nw.z);
+    }
     float diff;
     if (plant) {
         // Thin blades: brightest when the sun hits them side-on, never "flat lit".

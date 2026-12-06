@@ -29,6 +29,7 @@ uniform float vEyeSky;       // 0 = player underground, 1 = outside (smoothed)
 uniform float vExposure;     // Eye adaptation
 uniform float vMoonUp;       // 1 while the moon is the light source
 uniform float vNight;        // Night factor
+uniform float vToe;          // Tone curve toe: soft by day, deep at night / in caves
 
 uniform vec3 sunPosition;
 uniform vec3 upPosition;
@@ -81,7 +82,7 @@ float ign(vec2 p) {
 }
 
 /* ---------- Tone mapping ---------- */
-vec3 toneCurve(vec3 x) {
+vec3 toneCurve(vec3 x, float toe) {
 #if TONEMAP == 1
     // John Hable / Uncharted 2 filmic curve
     const float A = 0.15, B = 0.50, C = 0.10, D = 0.20, E = 0.02, F = 0.30, W = 11.2;
@@ -93,26 +94,45 @@ vec3 toneCurve(vec3 x) {
     // Extended Reinhard, white point 3 - very soft highlights
     return x * (1.0 + x * (1.0 / 9.0)) / (1.0 + x);
 #else
-    // ACES filmic fit (Krzysztof Narkowicz) - 2 MAD + 1 DIV per channel
-    return (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    // ACES filmic fit (Krzysztof Narkowicz) with an adjustable toe - 2 MAD + 1 DIV per channel.
+    // toe 0.03 = original (deep blacks, used at night), ~0.10 by day so shadows keep detail.
+    return (x * (2.51 * x + toe)) / (x * (2.43 * x + 0.59) + 0.14);
 #endif
 }
 
 float valletExposure() {
 #if defined DIM_OVERWORLD
-    return mix(1.0, vExposure, AUTO_EXPOSURE) * EXPOSURE;
+    return mix(0.8, vExposure, AUTO_EXPOSURE) * EXPOSURE;
 #else
     return 1.35 * EXPOSURE;
 #endif
 }
 
-/* Linear HDR -> display. Gamma 2.0 approximation (sqrt) */
+float valletToe() {
+#if defined DIM_OVERWORLD
+    return vToe;
+#else
+    return 0.03;
+#endif
+}
+
+/* Linear HDR -> display. Gamma 2.0 approximation (sqrt) + soft highlight
+   shoulder so bright surfaces (sand, snow) never blind. */
 vec3 valletTonemap(vec3 c) {
-    c = toneCurve(c * (valletExposure() * WB));
+    c = toneCurve(c * (valletExposure() * WB), valletToe());
     c = clamp(c, 0.0, 1.0);
     c = mix(c, c * c * (3.0 - 2.0 * c), CONTRAST - 1.0);
     c = mix(vec3(dot(c, LUMA)), c, SATURATION);
-    return sqrt(max(c, 0.0));
+    c = sqrt(max(c, 0.0));
+    vec3 h = max(c - 0.6, 0.0);
+    return c - 0.45 * h * h;
+}
+
+/* Texture color -> linear albedo. Very bright textures are pulled towards
+   real-world albedo (sand ~0.45, not 0.74). */
+vec3 valletAlbedo(vec3 tex) {
+    vec3 a = tex * tex;
+    return a - BRIGHT_SURFACES * a * a;
 }
 
 /* ---------- Analytic sky ----------

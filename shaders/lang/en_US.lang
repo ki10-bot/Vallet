@@ -12,11 +12,11 @@ profile.comment.IRIS_XE=[Potato] Intel Iris Xe, AMD Vega 7-11 (Ryzen APUs), MX 4
 profile.APPLE_M1=Apple M1 [Low]
 profile.comment.APPLE_M1=[Low] Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Full look without a shadow pass - nearly zero FPS loss. Default.
 profile.APPLE_PRO=M1 Pro / GTX 1650 [Medium]
-profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Adds hard real-time shadows.
+profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Real-time shadows of blocks, mobs and the player (1024 px, 64 blocks, soft).
 profile.RTX_3060=RTX 3060 [High]
-profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Soft shadows, sharpening.
+profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048 px shadows over 96 blocks, smooth 8-tap filter, sharpening.
 profile.RTX_4070=RTX 4070+ [Ultra]
-profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. Long shadows, entity shadows.
+profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. 3072 px shadows over 128 blocks with PCSS contact hardening - sharp at the feet, soft far away.
 
 # Screens
 screen.PERFORMANCE=Performance
@@ -29,13 +29,13 @@ screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
 # Options
-option.VALLET_VERSION=Vallet v1.1
+option.VALLET_VERSION=Vallet v1.2
 option.VALLET_VERSION.comment=Ultra-light shaders for weak hardware. Made for Minecraft 26.3 + Iris.
-value.VALLET_VERSION.1=1.1
+value.VALLET_VERSION.1=1.2
 option.SHADOWS=Real-Time Shadows
 option.SHADOWS.comment=Renders the world a second time from the sun. Looks great, costs 20-40% FPS. Off = smart skylight-based shadows (free).
 option.SHADOW_FILTER=Shadow Softness
-option.SHADOW_FILTER.comment=Hard = 1 hardware-filtered tap. Soft = 4 taps, smoother edges.
+option.SHADOW_FILTER.comment=Hard = 1 tap. Soft = 4 taps. Smooth = 8 rotated taps. Contact = PCSS: sharp where objects touch the ground, soft far from it (like real sunlight).
 value.SHADOW_FILTER.0=Hard
 value.SHADOW_FILTER.1=Soft
 option.shadowMapResolution=Shadow Resolution
@@ -45,7 +45,7 @@ option.shadowDistance.comment=How far real shadows reach. Beyond that, free skyl
 option.SHADOW_DISTORT=Shadow Focus
 option.SHADOW_DISTORT.comment=Higher = sharper close to you, blurrier far away.
 option.SHADOW_ENTITIES=Entity Shadows
-option.SHADOW_ENTITIES.comment=Mobs, players and chests cast shadows. CPU heavy.
+option.SHADOW_ENTITIES.comment=Mobs, the player and chests cast real shadows instead of the vanilla blob. Limited by Entity Shadow Range.
 option.WAVING=Waving Plants
 option.WAVING.comment=Wind moves plants (and leaves). Vertex-only, almost free.
 value.WAVING.0=Off
@@ -167,3 +167,13 @@ option.WATER_REFLECT.comment=1.0 = physically exact Fresnel. Lower looks more na
 value.WATER_STYLE.0=Clear
 value.WATER_STYLE.1=Clear + Detail
 value.WATER_STYLE.2=Vanilla Texture
+
+# Added in v1.2
+value.SHADOW_FILTER.2=Smooth
+value.SHADOW_FILTER.3=Contact (PCSS)
+option.entityShadowDistanceMul=Entity Shadow Range
+option.entityShadowDistanceMul.comment=Fraction of the shadow distance in which mobs and the player cast shadows. Lower = less CPU load.
+option.SUN_SIZE=Sun & Moon Size
+option.SUN_SIZE.comment=1.0 = vanilla (about 30x larger than the real sun). 0.4 = natural.
+option.BRIGHT_SURFACES=Bright Surface Taming
+option.BRIGHT_SURFACES.comment=Pulls very bright textures (sand, snow, quartz) down to real-world reflectance so they never blind.
