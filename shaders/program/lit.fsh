@@ -57,7 +57,7 @@ void main() {
         light += emissive * (0.12 + 2.6 * clamp(mx * 2.0 - 1.0, 0.0, 1.0));
     }
 
-    vec3 col = albedo.rgb * albedo.rgb * light;
+    vec3 col = valletAlbedo(albedo.rgb) * light;
 #ifdef USE_WET
     col += wetAdd;
 #endif

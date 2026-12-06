@@ -13,14 +13,15 @@
 
 /* ---------- Performance: Shadows ---------- */
 //#define SHADOWS                  // Real-time shadow map. Costs a second geometry pass - off on weak chips.
-#define SHADOW_FILTER 1            // [0 1] 0 = hard (1 hardware PCF tap), 1 = soft (4 hardware PCF taps)
-//#define SHADOW_ENTITIES          // Entities and block entities cast shadows (CPU heavy).
-const int   shadowMapResolution = 1024;  // [512 768 1024 1536 2048 3072]
+#define SHADOW_FILTER 1            // [0 1 2 3] 0 = hard (1 tap), 1 = soft (4 taps), 2 = smooth (8 taps), 3 = contact hardening PCSS (6 + 12 taps)
+//#define SHADOW_ENTITIES          // Mobs, players and block entities cast real shadows (replaces the vanilla blob).
+const int   shadowMapResolution = 1024;  // [512 768 1024 1536 2048 3072 4096]
 const float shadowDistance      = 80.0;  // [48.0 64.0 80.0 96.0 112.0 128.0 160.0]
 const float shadowDistanceRenderMul = 1.0;   // Only render shadow casters inside shadowDistance (big CPU saving)
-const float entityShadowDistanceMul = 0.25;  // Entity shadows only close to the player
+const float entityShadowDistanceMul = 0.25;  // [0.15 0.25 0.4 0.6 1.0] Entity shadows only close to the player (big CPU saving)
 const float shadowIntervalSize      = 4.0;   // Snap shadow camera - avoids shimmering
 const bool  shadowHardwareFiltering = true;  // Free 2x2 PCF from the texture unit
+const bool  shadowHardwareFiltering1 = false; // shadowtex1 = raw depth for the PCSS blocker search
 #define SHADOW_DISTORT 0.85        // [0.70 0.75 0.80 0.85 0.90] Higher = sharper near the player, blurrier far away
 
 /* ---------- Performance: World ---------- */
@@ -48,6 +49,7 @@ const bool  shadowHardwareFiltering = true;  // Free 2x2 PCF from the texture un
 #define BLOCKLIGHT_TEMP 2800       // [2200 2500 2800 3100 3400 3700 4000] Color temperature of torches in Kelvin
 #define BLOCKLIGHT_INTENSITY 1.0   // [0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.75 2.0]
 #define EMISSIVE_STRENGTH 1.0      // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
+#define BRIGHT_SURFACES 0.4        // [0.0 0.2 0.3 0.4 0.5 0.6] Tames very bright textures (sand, snow, quartz) to real-world albedo
 #define AO_STRENGTH 1.0            // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
 #define SSS_STRENGTH 1.0           // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define FAKE_SHADOW_START 0.80     // [0.70 0.75 0.80 0.85 0.90] Skylight level below which sunlight is blocked (shadowless mode)
@@ -73,6 +75,7 @@ const bool  shadowHardwareFiltering = true;  // Free 2x2 PCF from the texture un
 #define SUNSET_STRENGTH 1.0        // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define STAR_BRIGHTNESS 1.0        // [0.0 0.5 1.0 1.5 2.0 3.0]
 #define SUN_BRIGHTNESS 1.0         // [0.5 1.0 1.5 2.0 3.0] Brightness of the sun and moon discs
+#define SUN_SIZE 0.4               // [0.2 0.3 0.4 0.5 0.6 0.8 1.0] Size of the sun and moon (1.0 = vanilla, which is ~30x the real sun)
 #define CLOUD_OPACITY 0.85         // [0.3 0.4 0.5 0.6 0.7 0.8 0.85 0.9 1.0]
 #define CLOUD_BRIGHTNESS 1.0       // [0.5 0.75 1.0 1.25 1.5]
 #define RAIN_OPACITY 0.6           // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0]

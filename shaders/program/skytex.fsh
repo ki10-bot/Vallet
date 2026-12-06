@@ -31,9 +31,11 @@ void main() {
 #else
     vec3 col;
     if (renderStage == MC_RENDER_STAGE_SUN) {
-        col = valletTonemap(lin * (5.0 * SUN_BRIGHTNESS)) * (1.0 - rainStrength * 0.9);
+        // Squared: the disc stays white-hot, the blocky vanilla halo fades out
+        // (our sky already draws a physical aureole around the sun).
+        col = valletTonemap(lin * lin * (9.0 * SUN_BRIGHTNESS)) * (1.0 - rainStrength * 0.9);
     } else if (renderStage == MC_RENDER_STAGE_MOON) {
-        col = valletTonemap(lin * (2.2 * SUN_BRIGHTNESS)) * (1.0 - rainStrength * 0.9);
+        col = valletTonemap(lin * (3.0 * SUN_BRIGHTNESS)) * (1.0 - rainStrength * 0.9);
     } else {
         col = c.rgb;   // custom resource pack skies stay untouched
     }

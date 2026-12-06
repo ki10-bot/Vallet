@@ -12,11 +12,11 @@ profile.comment.IRIS_XE=[Potato] Intel Iris Xe, AMD Vega 7-11 (Ryzen-APUs), MX 4
 profile.APPLE_M1=Apple M1 [Low]
 profile.comment.APPLE_M1=[Low] Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Voller Look ohne Schatten-Pass - nahezu kein FPS-Verlust. Standard.
 profile.APPLE_PRO=M1 Pro / GTX 1650 [Medium]
-profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Fügt harte Echtzeit-Schatten hinzu.
+profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Echte Schatten von Blöcken, Mobs und Spieler (1024 px, 64 Blöcke, weich).
 profile.RTX_3060=RTX 3060 [High]
-profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. Weiche Schatten, Schärfen.
+profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048-px-Schatten über 96 Blöcke, glatter 8-fach-Filter, Schärfen.
 profile.RTX_4070=RTX 4070+ [Ultra]
-profile.comment.RTX_4070=[Ultra] RTX 4070 und höher, RX 7800 XT und höher. Lange Schatten, Entity-Schatten.
+profile.comment.RTX_4070=[Ultra] RTX 4070 und höher, RX 7800 XT und höher. 3072-px-Schatten über 128 Blöcke mit PCSS-Kontaktschatten - scharf an den Füßen, weich in der Ferne.
 
 # Screens
 screen.PERFORMANCE=Leistung
@@ -29,13 +29,13 @@ screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
 # Options
-option.VALLET_VERSION=Vallet v1.1
+option.VALLET_VERSION=Vallet v1.2
 option.VALLET_VERSION.comment=Ultraleichte Shader für schwache Hardware. Für Minecraft 26.3 + Iris.
-value.VALLET_VERSION.1=1.1
+value.VALLET_VERSION.1=1.2
 option.SHADOWS=Echtzeit-Schatten
 option.SHADOWS.comment=Rendert die Welt ein zweites Mal aus Sicht der Sonne. Sieht super aus, kostet 20-40% FPS. Aus = intelligente Himmelslicht-Schatten (kostenlos).
 option.SHADOW_FILTER=Schatten-Weichheit
-option.SHADOW_FILTER.comment=Hart = 1 hardwaregefilterter Zugriff. Weich = 4 Zugriffe, glattere Kanten.
+option.SHADOW_FILTER.comment=Hart = 1 Zugriff. Weich = 4 Zugriffe. Glatt = 8 rotierte Zugriffe. Kontakt = PCSS: scharf, wo Objekte den Boden berühren, weich weiter weg (wie echtes Sonnenlicht).
 value.SHADOW_FILTER.0=Hart
 value.SHADOW_FILTER.1=Weich
 option.shadowMapResolution=Schatten-Auflösung
@@ -45,7 +45,7 @@ option.shadowDistance.comment=Wie weit Echtzeit-Schatten reichen. Danach überne
 option.SHADOW_DISTORT=Schatten-Fokus
 option.SHADOW_DISTORT.comment=Höher = schärfer in deiner Nähe, unschärfer in der Ferne.
 option.SHADOW_ENTITIES=Entity-Schatten
-option.SHADOW_ENTITIES.comment=Mobs, Spieler und Truhen werfen Schatten. CPU-lastig.
+option.SHADOW_ENTITIES.comment=Mobs, der Spieler und Truhen werfen echte Schatten statt des Vanilla-Flecks. Begrenzt durch die Entity-Schatten-Reichweite.
 option.WAVING=Wehende Pflanzen
 option.WAVING.comment=Wind bewegt Pflanzen (und Blätter). Nur Vertex-Shader, fast kostenlos.
 value.WAVING.0=Aus
@@ -167,3 +167,13 @@ option.WATER_REFLECT.comment=1.0 = physikalisch exakter Fresnel. Weniger wirkt n
 value.WATER_STYLE.0=Klar
 value.WATER_STYLE.1=Klar + Details
 value.WATER_STYLE.2=Vanilla-Textur
+
+# Added in v1.2
+value.SHADOW_FILTER.2=Glatt
+value.SHADOW_FILTER.3=Kontakt (PCSS)
+option.entityShadowDistanceMul=Entity-Schatten-Reichweite
+option.entityShadowDistanceMul.comment=Anteil der Schattendistanz, in dem Mobs und Spieler Schatten werfen. Niedriger = weniger CPU-Last.
+option.SUN_SIZE=Größe von Sonne & Mond
+option.SUN_SIZE.comment=1.0 = Vanilla (etwa 30x größer als die echte Sonne). 0.4 = natürlich.
+option.BRIGHT_SURFACES=Helle Flächen zähmen
+option.BRIGHT_SURFACES.comment=Holt sehr helle Texturen (Sand, Schnee, Quarz) auf echte Reflexionswerte herunter, damit sie nie blenden.
