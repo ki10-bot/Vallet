@@ -12,12 +12,11 @@
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
 #include "/lib/shadow.glsl"
+#if W_RIPPLES == 1 && defined DIM_OVERWORLD
+    #include "/lib/weather.glsl"
+#endif
 
 uniform sampler2D gtexture;
-uniform mat4  gbufferModelView;
-uniform vec3  shadowLightPosition;
-uniform float frameTimeCounter;
-uniform float rainStrength;
 uniform int   isEyeInWater;
 
 #ifdef WATER_DEPTH_FOG
@@ -85,6 +84,13 @@ void main() {
             vec2 g = waveGrad(worldXZ, frameTimeCounter * WAVE_SPEED)
                    * (WAVE_HEIGHT * (1.0 + rainStrength * 0.6) / (1.0 + dist * 0.035));
             N = normalize(upV - gbufferModelView[0].xyz * g.x - gbufferModelView[2].xyz * g.y);
+        }
+#endif
+#if W_RIPPLES == 1 && defined DIM_OVERWORLD
+        // Raindrops hitting the surface (only while it rains here, open sky)
+        if (vRain > 0.02 && skyLight > 0.85 && dot(normalV, upV) > 0.5) {
+            vec2 rg = rippleGrad(worldXZ, frameTimeCounter) * (vRain * 1.4);
+            N = normalize(N - gbufferModelView[0].xyz * rg.x - gbufferModelView[2].xyz * rg.y);
         }
 #endif
         float cosT = abs(dot(V, N));

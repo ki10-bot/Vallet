@@ -9,8 +9,6 @@
 #include "/lib/common.glsl"
 #include "/lib/fog.glsl"
 
-uniform mat4 gbufferModelView;
-uniform vec3 shadowLightPosition;
 
 out vec4 cloudColor;   // rgb: display color, a: opacity
 
@@ -34,7 +32,10 @@ void main() {
     vec3 col = valletTonemap(lin);
 
     vec3 skyCol = valletTonemap(valletSky(viewPos / max(dist, 1e-4), true));
-    float haze  = 1.0 - exp2(-dist * (vFogDensity * 0.35 + 0.0011));
+    float haze  = 1.0 - exp2(-dist * (vFogDensity * 0.35 + 0.0011 + vRain * 0.002 * W_FOG));
+    #ifdef STORMS_ON
+        haze = max(haze, max(vSand * SAND_COVER, vSnow * SNOW_COVER));   // storms hide the clouds
+    #endif
     col = mix(col, skyCol, haze);
 #else
     vec3 col = valletTonemap(END_AMBIENT * 2.0);

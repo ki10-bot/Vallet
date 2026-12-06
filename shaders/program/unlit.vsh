@@ -26,6 +26,6 @@ void main() {
 #ifdef PROGRAM_TEXTURED
     vec3 viewPos   = (gl_ModelViewMatrix * gl_Vertex).xyz;
     vec3 playerPos = mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;
-    fogData = valletFog(viewPos, playerPos.y + cameraPosition.y);
+    fogData = valletFog(viewPos, playerPos + cameraPosition);
 #endif
 }

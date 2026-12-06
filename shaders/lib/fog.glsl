@@ -42,7 +42,27 @@ vec4 mediumFog(float dist) {
     return f;
 }
 
-vec4 valletFog(vec3 viewPos, float worldY) {
+#if defined DIM_OVERWORLD
+/* Extra haze from the climate: rain, thunder, sand and snow storms.
+   Level 3 adds slowly drifting gusts (evaluated per vertex = free). */
+float weatherFog(vec3 worldPos) {
+    float d = (vRain * 0.0105 + vThunder * 0.004) * W_FOG;
+    #ifdef STORMS_ON
+        float storm = vSand * SAND_DENS + vSnow * SNOW_DENS;
+        #if W_SAND >= 3 || W_SNOW >= 3
+            float t = frameTimeCounter;
+            float g = sin(dot(worldPos.xz, vec2(0.045, 0.031)) + t * 1.30)
+                    * sin(dot(worldPos.xz, vec2(-0.027, 0.052)) - t * 0.85 + worldPos.y * 0.06);
+            storm *= 0.75 + 0.55 * g;
+        #endif
+        d += storm;
+    #endif
+    return d;
+}
+#endif
+
+vec4 valletFog(vec3 viewPos, vec3 worldPos) {
+    float worldY = worldPos.y;
     float dist = length(viewPos);
     vec3  dir  = viewPos / max(dist, 1e-4);
     vec4  fog;
@@ -57,7 +77,7 @@ vec4 valletFog(vec3 viewPos, float worldY) {
     vec3 skyCol = valletSky(dir, true);
     skyCol  = mix(CAVE_FOG * MIN_LIGHT, skyCol, vEyeSky);
     float hf = exp2(-max(worldY - 62.0, 0.0) * 0.022 * FOG_HEIGHT_FALLOFF);
-    fog.a   = 1.0 - exp2(-dist * vFogDensity * FOG_DENSITY * hf * (0.15 + 0.85 * vEyeSky));
+    fog.a   = 1.0 - exp2(-dist * (vFogDensity * FOG_DENSITY * hf + weatherFog(worldPos)) * (0.15 + 0.85 * vEyeSky));
     fog.rgb = valletTonemap(skyCol);
 #endif
 

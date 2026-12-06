@@ -5,6 +5,7 @@
 */
 
 #define VALLET_VERTEX
+#define VALLET_LIT
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
 #include "/lib/fog.glsl"
@@ -31,6 +32,14 @@ flat out float emissive;
 
 #ifdef USE_WET
     out vec3 wetAdd;
+#endif
+#ifdef PIXEL_LIGHT
+    out vec3 lmAo;          // block level, sky level, AO -> curves per pixel
+#endif
+#ifdef USE_PUDDLES
+    out vec3  viewPosP;
+    out vec2  worldXZ;
+    out float puddleBase;   // 0 = can never hold water (wall, roof, plant ...)
 #endif
 
 void main() {
@@ -90,7 +99,11 @@ void main() {
     if (mat > 0.5 && mat < 3.5) {
         float h   = mat < 1.5 ? isTop : (mat < 2.5 ? isTop * 0.6 : 0.6 + isTop * 0.4);
         float occ = 1.0 - PLANT_AO * (1.0 - h);
+    #ifdef PIXEL_LIGHT
+        ao     *= occ;      // applied to sky + block light per pixel
+    #else
         amb    *= occ;
+    #endif
         direct *= occ;
     }
 #endif
@@ -104,9 +117,19 @@ void main() {
 #ifdef USE_WET
     // Rain-soaked ground: darker albedo + Fresnel sky sheen (per vertex)
     wetAdd = vec3(0.0);
-    if (wetness > 0.01 && mat < 0.5) {
-        float wet = wetness * clamp((lm.y - 0.82) * 7.0, 0.0, 1.0)
-                  * clamp(dot(N, gbufferModelView[1].xyz) * 2.0 - 1.0, 0.0, 1.0);
+    #ifdef USE_PUDDLES
+        viewPosP   = viewPos;
+        worldXZ    = playerPos.xz + cameraPosition.xz;
+        puddleBase = 0.0;
+    #endif
+    float wetW = wetness * vWetBiome;          // only where it actually rains
+    if (wetW > 0.01 && mat < 0.5) {
+        float upF = dot(N, gbufferModelView[1].xyz);
+        float wet = wetW * clamp((lm.y - 0.82) * 7.0, 0.0, 1.0)
+                  * clamp(upF * 2.0 - 1.0, 0.0, 1.0);
+        #ifdef USE_PUDDLES
+            puddleBase = wet * step(0.95, upF);   // only flat tops collect water
+        #endif
         amb    *= 1.0 - 0.32 * wet;
         direct *= 1.0 - 0.32 * wet;
         vec3  V = normalize(viewPos);
@@ -124,10 +147,16 @@ void main() {
         float NdotL  = dot(N, shadowLightPosition * 0.01);
         shadowPos    = valletShadowPos(playerPos, worldN, NdotL, shadowFade);
     #endif
-    direct *= mix(1.0, fakeShadow(lm.y), shadowFade);
+    #ifndef PIXEL_LIGHT
+        direct *= mix(1.0, fakeShadow(lm.y), shadowFade);
+    #endif
+#endif
+
+#ifdef PIXEL_LIGHT
+    lmAo = vec3(valletBlockLevel(lm.x, viewPos), lm.y, ao);
 #endif
 
     lightAmb    = amb;
     lightDirect = direct;
-    fogData     = valletFog(viewPos, playerPos.y + cameraPosition.y);
+    fogData     = valletFog(viewPos, playerPos + cameraPosition);
 }

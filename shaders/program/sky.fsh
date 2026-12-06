@@ -17,7 +17,6 @@
 #endif
 
 uniform int   renderStage;
-uniform float rainStrength;
 
 in vec3 viewPos;
 in vec4 glcolor;
