@@ -7,7 +7,9 @@
 #ifndef VALLET_WIND
 #define VALLET_WIND
 
+#ifndef VALLET_COMMON
 uniform float frameTimeCounter;
+#endif
 
 vec3 windOffset(vec3 worldPos, float mat, float isTop, float sky, float rain) {
 #if WAVING == 0

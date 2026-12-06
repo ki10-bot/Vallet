@@ -24,12 +24,34 @@ const bool  shadowHardwareFiltering = true;  // Free 2x2 PCF from the texture un
 const bool  shadowHardwareFiltering1 = false; // shadowtex1 = raw depth for the PCSS blocker search
 #define SHADOW_DISTORT 0.85        // [0.70 0.75 0.80 0.85 0.90] Higher = sharper near the player, blurrier far away
 
+/* ---------- Climate: how weather is presented ----------
+   One switch that the hardware profiles set automatically (like a second
+   profile) but that can be changed on its own. Every level is resolved at
+   compile time - a disabled effect costs exactly nothing.
+     0 Off      no rain / snow sprites, no weather effects (fastest)
+     1 Minimal  light rain haze, subtle storms, hazy sand / snow storms
+     2 Obvious  dense storms, sand storms, snow storms, wet ground
+     3 Maximum  + puddles with mirror reflections, rain ripples, wind gusts in storms
+     4 Custom   uses the options in "Weather in detail" */
+#define CLIMATE 1                  // [0 1 2 3 4]
+
+/* Weather in detail - only used when CLIMATE = 4 (Custom) */
+#define WEATHER_PARTICLES          // Rain and snow sprites
+#define RAIN_OPACITY 0.6           // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0]
+#define RAIN_FOG 1.0               // [0.0 0.25 0.5 0.75 1.0 1.25 1.5 2.0] Haze while it rains
+#define STORM_DARKNESS 1.0         // [0.0 0.25 0.5 0.75 1.0 1.25 1.5] Thunderstorms darken and drain color
+#define LIGHTNING_FLASH 1.0        // [0.0 0.25 0.5 0.75 1.0 1.5] Lightning lights up the world
+#define SANDSTORM 2                // [0 1 2 3] Deserts / badlands / savanna in rain: 0 off, 1 haze, 2 storm, 3 storm + gusts
+#define SNOWSTORM 2                // [0 1 2 3] Snowy biomes in snowfall: 0 off, 1 haze, 2 storm, 3 storm + gusts
+#define WET_SURFACES               // Ground darkens and gets a sky sheen while it rains
+//#define PUDDLES                  // Puddles with sky reflections on flat ground (per pixel, only on wet ground)
+//#define RAIN_RIPPLES             // Raindrop ripples in puddles and on water
+
 /* ---------- Performance: World ---------- */
 #define WAVING 1                   // [0 1 2] 0 = off, 1 = plants, 2 = plants + leaves + vines
 #define WATER_WAVES 2              // [0 1 2] 0 = flat, 1 = 2 wave layers, 2 = 4 wave layers
 #define WATER_REFLECTIONS          // Physically based Fresnel sky reflection + sun glint on water (no SSR - zero extra passes)
 #define WATER_DEPTH_FOG            // Water gets clearer in the shallows, deeper in the depths (1 depth read)
-#define WET_SURFACES               // Ground darkens and gets a sky sheen while it rains
 #define HAND_LIGHT                 // Torches in your hand light the world
 #define FOLIAGE_SSS                // Sunlight shines through leaves and grass
 #define CLOUD_MODE 2               // [0 1 2] 0 = off, 1 = fast (flat), 2 = fancy (3D)
@@ -41,6 +63,7 @@ const bool  shadowHardwareFiltering1 = false; // shadowtex1 = raw depth for the 
 #define VIGNETTE_STRENGTH 0.35     // [0.1 0.2 0.25 0.3 0.35 0.4 0.5 0.6 0.8 1.0]
 
 /* ---------- Light ---------- */
+#define LIGHT_QUALITY 0            // [0 1 2] 0 = per vertex (fastest), 1 = soft: light curves per pixel (round torch pools, smooth sky falloff and shadow edges), 2 = softest: + multi-bounce AO, hot torch cores, sunlight bounce
 #define SUN_INTENSITY 1.0          // [0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.75 2.0]
 #define MOON_INTENSITY 1.0         // [0.25 0.5 0.75 1.0 1.25 1.5 2.0 3.0]
 #define AMBIENT_INTENSITY 1.0      // [0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5]
@@ -78,7 +101,6 @@ const bool  shadowHardwareFiltering1 = false; // shadowtex1 = raw depth for the 
 #define SUN_SIZE 0.4               // [0.2 0.3 0.4 0.5 0.6 0.8 1.0] Size of the sun and moon (1.0 = vanilla, which is ~30x the real sun)
 #define CLOUD_OPACITY 0.85         // [0.3 0.4 0.5 0.6 0.7 0.8 0.85 0.9 1.0]
 #define CLOUD_BRIGHTNESS 1.0       // [0.5 0.75 1.0 1.25 1.5]
-#define RAIN_OPACITY 0.6           // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0]
 const float sunPathRotation = -30.0;   // [-45.0 -40.0 -35.0 -30.0 -25.0 -20.0 -15.0 -10.0 -5.0 0.0 5.0 10.0 15.0 20.0 25.0 30.0]
 const float wetnessHalflife = 400.0;
 const float drynessHalflife = 100.0;
@@ -115,8 +137,96 @@ const float ambientOcclusionLevel = 1.0;
     #define SHADOWS_ACTIVE
 #endif
 
-#if defined WET_SURFACES && defined PROGRAM_TERRAIN && defined DIM_OVERWORLD
+/* Climate levels -> effect strengths (values without an option list are
+   ignored by Iris, so these never show up in the menu). */
+#if CLIMATE == 0
+    #define W_PARTICLES 0
+    #define W_RAIN_ALPHA 0.0
+    #define W_FOG 0.0
+    #define W_STORM 0.0
+    #define W_FLASH 0.0
+    #define W_GRADE_ON 0
+    #define W_SAND 0
+    #define W_SNOW 0
+    #define W_WET 0
+    #define W_PUDDLES 0
+    #define W_RIPPLES 0
+#elif CLIMATE == 1
+    #define W_PARTICLES 1
+    #define W_RAIN_ALPHA 0.45
+    #define W_FOG 0.6
+    #define W_STORM 0.5
+    #define W_FLASH 0.5
+    #define W_GRADE_ON 1
+    #define W_SAND 1
+    #define W_SNOW 1
+    #define W_WET 0
+    #define W_PUDDLES 0
+    #define W_RIPPLES 0
+#elif CLIMATE == 2
+    #define W_PARTICLES 1
+    #define W_RAIN_ALPHA 0.65
+    #define W_FOG 1.0
+    #define W_STORM 1.0
+    #define W_FLASH 1.0
+    #define W_GRADE_ON 1
+    #define W_SAND 2
+    #define W_SNOW 2
+    #define W_WET 1
+    #define W_PUDDLES 0
+    #define W_RIPPLES 0
+#elif CLIMATE == 3
+    #define W_PARTICLES 1
+    #define W_RAIN_ALPHA 0.8
+    #define W_FOG 1.35
+    #define W_STORM 1.25
+    #define W_FLASH 1.0
+    #define W_GRADE_ON 1
+    #define W_SAND 3
+    #define W_SNOW 3
+    #define W_WET 1
+    #define W_PUDDLES 1
+    #define W_RIPPLES 1
+#else
+    #ifdef WEATHER_PARTICLES
+        #define W_PARTICLES 1
+    #else
+        #define W_PARTICLES 0
+    #endif
+    #define W_RAIN_ALPHA RAIN_OPACITY
+    #define W_FOG RAIN_FOG
+    #define W_STORM STORM_DARKNESS
+    #define W_FLASH LIGHTNING_FLASH
+    #define W_GRADE_ON 1
+    #define W_SAND SANDSTORM
+    #define W_SNOW SNOWSTORM
+    #ifdef WET_SURFACES
+        #define W_WET 1
+    #else
+        #define W_WET 0
+    #endif
+    #ifdef PUDDLES
+        #define W_PUDDLES 1
+    #else
+        #define W_PUDDLES 0
+    #endif
+    #ifdef RAIN_RIPPLES
+        #define W_RIPPLES 1
+    #else
+        #define W_RIPPLES 0
+    #endif
+#endif
+
+#if W_WET == 1 && defined PROGRAM_TERRAIN && defined DIM_OVERWORLD
     #define USE_WET
+    #if W_PUDDLES == 1
+        #define USE_PUDDLES
+    #endif
+#endif
+
+/* Soft (per pixel) lighting for the opaque lit programs */
+#if LIGHT_QUALITY >= 1 && defined VALLET_LIT && !defined PROGRAM_WEATHER && !defined PROGRAM_PARTICLES
+    #define PIXEL_LIGHT
 #endif
 
 #endif

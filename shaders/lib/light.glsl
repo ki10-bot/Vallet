@@ -8,13 +8,8 @@
 #ifndef VALLET_LIGHT
 #define VALLET_LIGHT
 
-uniform mat4  gbufferModelView;
 uniform mat4  gbufferModelViewInverse;
 uniform vec3  cameraPosition;
-uniform vec3  shadowLightPosition;
-uniform float nightVision;
-uniform float rainStrength;
-uniform float wetness;
 uniform int   heldBlockLightValue;
 uniform int   heldBlockLightValue2;
 
@@ -35,17 +30,13 @@ vec2 valletLightmap() {
     return clamp(lm * (16.0 / 15.0) - (1.0 / 30.0), 0.0, 1.0);
 }
 
-/* Realistic block light falloff: steep near the source, long soft tail */
-vec3 blockLight(float bl) {
-    float b2 = bl * bl;
-    return BLOCK_COLOR * ((b2 * b2 * 1.30 + b2 * 0.50 + bl * 0.030) * BLOCKLIGHT_INTENSITY);
-}
-
-/* Direct light that survives without a shadow map: sunlight is blocked
-   wherever the sky is (partially) covered. */
-float fakeShadow(float sky) {
-    float s = clamp((sky - FAKE_SHADOW_START) * (1.0 / (0.97 - FAKE_SHADOW_START)), 0.0, 1.0);
-    return s * s * (3.0 - 2.0 * s);
+/* Block light level incl. the torch in your hand */
+float valletBlockLevel(float bl, vec3 viewPos) {
+#ifdef HAND_LIGHT
+    float held = float(max(heldBlockLightValue, heldBlockLightValue2));
+    bl = max(bl, clamp((held - length(viewPos)) * (1.0 / 15.0), 0.0, 1.0));
+#endif
+    return bl;
 }
 
 float lightIntensity() {
@@ -66,11 +57,7 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
 {
     vec3 upV = gbufferModelView[1].xyz;
 
-    float bl = lm.x;
-#ifdef HAND_LIGHT
-    float held = float(max(heldBlockLightValue, heldBlockLightValue2));
-    bl = max(bl, clamp((held - length(viewPos)) * (1.0 / 15.0), 0.0, 1.0));
-#endif
+    float bl = valletBlockLevel(lm.x, viewPos);
 
     bool plant   = mat > 0.5 && mat < 3.5;
     bool foliage = mat > 0.5 && mat < 5.5;
@@ -92,7 +79,12 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
     direct = vec3(0.0);
 #else
     float sky  = lm.y;
+#ifdef PIXEL_LIGHT
+    // Soft light: the sky falloff curve is applied per pixel (lit.fsh)
+    float sky2 = 1.0;
+#else
     float sky2 = sky * sky;
+#endif
     float li   = lightIntensity();
     float nightScale = mix(1.0, NIGHT_BRIGHTNESS, vNight);
 
@@ -113,7 +105,17 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
         vec3 Nw = mat3(gbufferModelViewInverse) * N;
         amb *= (0.80 + 0.20 * clamp(NdotL * 0.5 + 0.5, 0.0, 1.0))
              * (1.0 - 0.16 * Nw.x * Nw.x - 0.07 * Nw.z * Nw.z);
+    #if LIGHT_QUALITY >= 2
+        // Sunlight bounced off the lit ground fills walls that face away from
+        // the sun -> soft, airy shadows instead of flat ones (1 GI-like term)
+        amb += vLightColor * (li * 0.05 * sky2 * (1.0 - abs(NdotU)) * clamp(0.3 - NdotL, 0.0, 1.0));
+    #endif
     }
+
+    #if W_GRADE_ON == 1
+        // Lightning: a brief cold-white flash over everything under the open sky
+        amb += vec3(0.55, 0.60, 0.78) * (vFlash * 1.4 * W_FLASH * sky2);
+    #endif
     float diff;
     if (plant) {
         // Thin blades: brightest when the sun hits them side-on, never "flat lit".
@@ -136,18 +138,24 @@ void valletLighting(vec3 N, vec3 viewPos, vec2 lm, float ao, float mat,
     }
     #endif
 
-    #ifdef SHADOWS_ACTIVE
-        direct *= clamp(sky * 4.0 - 0.6, 0.0, 1.0); // Light-leak guard for caves
-    #else
-        direct *= fakeShadow(sky);
+    #ifndef PIXEL_LIGHT
+        #ifdef SHADOWS_ACTIVE
+            direct *= clamp(sky * 4.0 - 0.6, 0.0, 1.0); // Light-leak guard for caves
+        #else
+            direct *= fakeShadow(sky);
+        #endif
+        direct *= mix(1.0, ao, 0.3 * AO_STRENGTH);
     #endif
-    direct *= mix(1.0, ao, 0.3 * AO_STRENGTH);
 #endif
 
+#ifndef PIXEL_LIGHT
     amb   *= aoF;
     amb   += block * aoF;
     amb   += vec3(0.55, 0.62, 0.75) * (0.0105 * MIN_LIGHT);
     amb   += vec3(nightVision * 0.35);
+#endif
+    // PIXEL_LIGHT: amb = sky light only (without the sky curve and AO),
+    // block light, AO, minimum light and the sky gate follow per pixel.
 }
 
 #endif

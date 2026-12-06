@@ -14,9 +14,9 @@ profile.comment.APPLE_M1=[Low] Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Volle
 profile.APPLE_PRO=M1 Pro / GTX 1650 [Medium]
 profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Echte Schatten von Blöcken, Mobs und Spieler (1024 px, 64 Blöcke, weich).
 profile.RTX_3060=RTX 3060 [High]
-profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048-px-Schatten über 96 Blöcke, glatter 8-fach-Filter, Schärfen.
+profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048-px-Schatten über 96 Blöcke, glatter 8-fach-Filter, sanftes Pixel-Licht, Klima „Offensichtlich“ (nasser Boden), Schärfen.
 profile.RTX_4070=RTX 4070+ [Ultra]
-profile.comment.RTX_4070=[Ultra] RTX 4070 und höher, RX 7800 XT und höher. 3072-px-Schatten über 128 Blöcke mit PCSS-Kontaktschatten - scharf an den Füßen, weich in der Ferne.
+profile.comment.RTX_4070=[Ultra] RTX 4070 und höher, RX 7800 XT und höher. 3072-px-PCSS-Kontaktschatten über 128 Blöcke, sanftestes Licht (Multi-Bounce-AO, Lichtreflexion), Klima „Maximal“ (Pfützen, Regentropfen, Sturmböen).
 
 # Screens
 screen.PERFORMANCE=Leistung
@@ -29,9 +29,9 @@ screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
 # Options
-option.VALLET_VERSION=Vallet v1.2
+option.VALLET_VERSION=Vallet v1.3
 option.VALLET_VERSION.comment=Ultraleichte Shader für schwache Hardware. Für Minecraft 26.3 + Iris.
-value.VALLET_VERSION.1=1.2
+value.VALLET_VERSION.1=1.3
 option.SHADOWS=Echtzeit-Schatten
 option.SHADOWS.comment=Rendert die Welt ein zweites Mal aus Sicht der Sonne. Sieht super aus, kostet 20-40% FPS. Aus = intelligente Himmelslicht-Schatten (kostenlos).
 option.SHADOW_FILTER=Schatten-Weichheit
@@ -61,7 +61,7 @@ option.WATER_REFLECTIONS.comment=Physikalisch korrekte Fresnel-Spiegelung des Hi
 option.WATER_DEPTH_FOG=Wassertiefe
 option.WATER_DEPTH_FOG.comment=Flaches Wasser ist glasklar, tiefes wird blau. Kostet einen Tiefenzugriff pro Wasserpixel.
 option.WET_SURFACES=Nasse Oberflächen
-option.WET_SURFACES.comment=Boden wird bei Regen dunkler und spiegelt den Himmel.
+option.WET_SURFACES.comment=Nur bei Klima „Eigene“. Der Boden wird bei Regen dunkler und spiegelt den Himmel (nur in Biomen, in denen es regnet).
 option.HAND_LIGHT=Licht in der Hand
 option.HAND_LIGHT.comment=Fackeln in der Hand beleuchten die Welt.
 option.FOLIAGE_SSS=Blatt-Transluzenz
@@ -138,7 +138,7 @@ option.SUN_BRIGHTNESS=Sonnen- & Mondscheibe
 option.STAR_BRIGHTNESS=Sterne
 option.CLOUD_OPACITY=Wolken-Deckkraft
 option.CLOUD_BRIGHTNESS=Wolken-Helligkeit
-option.RAIN_OPACITY=Regen-Deckkraft
+option.RAIN_OPACITY=Regen- & Schnee-Deckkraft
 option.sunPathRotation=Sonnenwinkel
 option.sunPathRotation.comment=Neigt die Sonnenbahn wie auf echten Breitengraden. 0 = Vanilla.
 option.WATER_STYLE=Wasser-Stil
@@ -177,3 +177,43 @@ option.SUN_SIZE=Größe von Sonne & Mond
 option.SUN_SIZE.comment=1.0 = Vanilla (etwa 30x größer als die echte Sonne). 0.4 = natürlich.
 option.BRIGHT_SURFACES=Helle Flächen zähmen
 option.BRIGHT_SURFACES.comment=Holt sehr helle Texturen (Sand, Schnee, Quarz) auf echte Reflexionswerte herunter, damit sie nie blenden.
+
+# Added in v1.3
+option.CLIMATE=Klima
+option.CLIMATE.comment=Wie deutlich das Wetter gezeigt wird: Regen, Gewitter, Sandsturm (Wüste, Tafelberge, Savanne) und Schneesturm. Wird vom Profil automatisch gesetzt, lässt sich aber unabhängig einstellen. „Eigene“ nutzt die Optionen unter Wetter im Detail. Alles wird beim Kompilieren entschieden - abgeschaltete Effekte kosten nichts.
+value.CLIMATE.0=Aus
+value.CLIMATE.1=Minimal
+value.CLIMATE.2=Offensichtlich
+value.CLIMATE.3=Maximal
+value.CLIMATE.4=Eigene
+screen.WEATHER=Wetter im Detail
+screen.WEATHER.comment=Feineinstellung jedes Wettereffekts. Nur aktiv, wenn Klima auf „Eigene“ steht.
+option.WEATHER_PARTICLES=Regen & Schnee
+option.WEATHER_PARTICLES.comment=Zeichnet Regen und Schnee. Aus spart Füllrate auf sehr schwachen GPUs.
+option.RAIN_FOG=Regen-Dunst
+option.RAIN_FOG.comment=Wie stark die Luft bei Regen dichter wird.
+option.STORM_DARKNESS=Gewitter-Dunkelheit
+option.STORM_DARKNESS.comment=Gewitter machen die Welt dunkler und entziehen ihr Farbe.
+option.LIGHTNING_FLASH=Blitz-Aufleuchten
+option.LIGHTNING_FLASH.comment=Blitze erhellen kurz die Welt und die Wolken.
+option.SANDSTORM=Sandsturm
+option.SANDSTORM.comment=Regnet es in Wüsten, Tafelbergen oder Savannen, füllt stattdessen warmer Staub die Luft.
+value.SANDSTORM.0=Aus
+value.SANDSTORM.1=Dunst
+value.SANDSTORM.2=Sturm
+value.SANDSTORM.3=Sturm + Böen
+option.SNOWSTORM=Schneesturm
+option.SNOWSTORM.comment=Schneefall verdichtet die Luft zu kaltem, weißem Dunst.
+value.SNOWSTORM.0=Aus
+value.SNOWSTORM.1=Dunst
+value.SNOWSTORM.2=Sturm
+value.SNOWSTORM.3=Sturm + Böen
+option.PUDDLES=Pfützen
+option.PUDDLES.comment=Bei Regen bilden sich auf flachem, offenem Boden Pfützen, die den Himmel spiegeln. Benötigt Nasse Oberflächen.
+option.RAIN_RIPPLES=Regentropfen-Ringe
+option.RAIN_RIPPLES.comment=Regentropfen ziehen Ringe in Pfützen und auf Wasser.
+option.LIGHT_QUALITY=Sanftes Licht
+option.LIGHT_QUALITY.comment=Schnell = Licht pro Vertex. Sanft = Lichtkurven pro Pixel: runde Fackel-Lichtkegel, weiches Himmelslicht und weiche Schattenkanten. Am sanftesten = zusätzlich Multi-Bounce-AO, weißere Fackelkerne und vom Boden reflektiertes Sonnenlicht.
+value.LIGHT_QUALITY.0=Schnell
+value.LIGHT_QUALITY.1=Sanft
+value.LIGHT_QUALITY.2=Am sanftesten

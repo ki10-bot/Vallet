@@ -39,7 +39,17 @@ Minecraft-Blockflächen sind flach, deshalb sieht das genauso aus wie Pro-Pixel-
   - Absorption statt Farbe: flaches Wasser ist klar, tiefes dunkles Petrol
   - Snell-Fenster und Totalreflexion von unten
 - **Glas und Eis** spiegeln den Himmel per Fresnel.
-- **Nasse Oberflächen bei Regen:** dunklerer Boden mit Himmelsglanz.
+- **Klima: eine eigene Einstellung direkt unter dem Profil.** Sie legt fest, wie deutlich das Wetter gezeigt wird. Das Profil setzt sie automatisch, sie lässt sich aber unabhängig davon ändern:
+
+  | Klima | Regen & Gewitter | Sand- & Schneesturm | Boden |
+  |---|---|---|---|
+  | **Aus** | kein Regen- und Schnee-Rendering (spart Füllrate) | – | trocken |
+  | **Minimal** *(bis Medium)* | leichter Regendunst, dezent dunklere Gewitter, schwaches Blitzleuchten | leichter Dunst | trocken |
+  | **Offensichtlich** *(High)* | dichter Dunst, dunkle und entsättigte Gewitter, Blitze erhellen Welt und Wolken | echter Sturm mit warmem Staub oder kaltem Schnee, der den Himmel verdeckt | nass mit Himmelsglanz |
+  | **Maximal** *(Ultra)* | wie Offensichtlich, nur stärker | zusätzlich treibende Sturmböen | Pfützen mit Spiegelung und Regentropfen-Ringen, Ringe auch auf Wasser |
+  | **Eigene** | alles einzeln unter *Wetter im Detail* | | |
+
+  Das Wetter wird pro Biom erkannt: Regen in der Wüste, in Tafelbergen oder in der Savanne wird zum Sandsturm, Schneefall zum Schneesturm. Beim Biomwechsel blendet es weich über. Alle Stufen werden beim Kompilieren aufgelöst, abgeschaltete Effekte kosten also exakt nichts. Pfützen werden nur auf Pixeln berechnet, die wirklich nass werden können.
 - **Natürliche Vegetation:**
   - Biomfarben werden zu natürlichem Grün korrigiert, nicht mehr das grelle „Beta-Grün“. Das passiert pro Vertex und kostet nichts.
   - Gras hat dunkle Wurzeln und helle Spitzen.
@@ -61,6 +71,9 @@ Minecraft-Blockflächen sind flach, deshalb sieht das genauso aus wie Pro-Pixel-
   - Die Filmkurve hat eine weiche Schulter für Spitzlichter.
   - Tagsüber ist der Fuß der Kurve weich, damit Schatten Zeichnung behalten.
 - **Realistische Sonne:** Sonne und Mond sind standardmäßig 0,4× so groß wie in Vanilla (dort ist die Sonne etwa 30× größer als die echte). Der eckige Vanilla-Halo wird ausgeblendet, die physikalische Aureole des Himmels übernimmt.
+- **Sanftes Licht (ab High):**
+  - *Sanft:* Fackel-, Himmels- und Schattenkurven werden pro Pixel statt pro Vertex berechnet. Das ergibt runde Lichtkegel statt rautenförmiger und weiche Übergänge, für ~20 Rechenschritte pro Pixel.
+  - *Am sanftesten (Ultra):* zusätzlich Multi-Bounce-AO, damit helle Flächen keine schmutzigen Ecken bekommen, weißere Fackelkerne mit bernsteinfarbenem Auslauf und vom Boden zurückgeworfenes Sonnenlicht in den Schattenseiten.
 - **Filmkurven:** ACES, Hable oder Soft. Dazu Weißabgleich, Sättigung und Kontrast.
 - **Optionales CAS-Schärfen,** kostenlose Vignette.
 - **Eigene Nether- und End-Looks.**
@@ -74,11 +87,11 @@ Jedes Profil baut auf dem vorherigen auf. **Alle Profile haben denselben abgesti
 | **Intel HD 4000** | Hyper Potato | Intel HD 4000/4600/5500, GT 710, Laptops 2012–2015 | Absolutes Minimum: keine Animation, flaches Wasser, keine Wolken |
 | **Intel HD 620** | Ultra Potato | Intel HD 520–630, GT 730, Vega 3, Büro-Laptops | Ruhige Wellen, schnelle Wolken |
 | **Intel UHD / Vega 6** | Big Potato | Intel UHD 600–770, Vega 6, Chromebooks, Steam Deck (10 W) | Wehende Pflanzen, Wasser-Reflexionen, Randnebel |
-| **Iris Xe / Vega 8** | Potato | Intel Iris Xe, Vega 7–11 (Ryzen-APUs), MX 450 | Natürliche Wellen, Wassertiefe, Blatt-Transluzenz, 3D-Wolken, Vignette |
-| **Apple M1** *(Standard)* | Low | M1/M2/M3, Radeon 680M/780M, GTX 1050 | Nasse Oberflächen. Voller Look ohne Schatten-Pass |
+| **Iris Xe / Vega 8** | Potato | Intel Iris Xe, Vega 7–11 (Ryzen-APUs), MX 450 | Natürliche Wellen, Wassertiefe, 3D-Wolken, Vignette |
+| **Apple M1** *(Standard)* | Low | M1/M2/M3, Radeon 680M/780M, GTX 1050 | Blatt-Transluzenz. Voller Look ohne Schatten-Pass |
 | **M1 Pro / GTX 1650** | Medium | M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380 | Echte Schatten von Blöcken, Mobs und Spieler (1024 px, 64 Blöcke, weich mit 4 Zugriffen), wehende Blätter |
-| **RTX 3060** | High | RTX 2060/3060, RX 6600/7600, Arc A750, M Max | 2048 px auf 96 Blöcke (2,4× schärfer), glatter Filter mit 8 Zugriffen, größere Entity-Reichweite, Schärfen |
-| **RTX 4070+** | Ultra | RTX 4070 und höher, RX 7800 XT und höher | 3072 px auf 128 Blöcke, PCSS-Kontaktschatten, Entity-Schatten bis ~77 Blöcke |
+| **RTX 3060** | High | RTX 2060/3060, RX 6600/7600, Arc A750, M Max | 2048 px auf 96 Blöcke (2,4× schärfer), glatter Filter mit 8 Zugriffen, größere Entity-Reichweite, Schärfen. **Sanftes Licht**, Klima **Offensichtlich** (nasser Boden) |
+| **RTX 4070+** | Ultra | RTX 4070 und höher, RX 7800 XT und höher | 3072 px auf 128 Blöcke, PCSS-Kontaktschatten, Entity-Schatten bis ~77 Blöcke. **Sanftestes Licht**, Klima **Maximal** (Pfützen, Regentropfen, Sturmböen) |
 
 ## Installation
 1. Installiere Minecraft **26.3** mit **Iris** (Fabric oder NeoForge).
@@ -96,5 +109,5 @@ shaders/
 ├─ world-1/  world1/    dieselben Wrapper für Nether und End (Defines zur Compile-Zeit)
 └─ lang/                Deutsch und Englisch
 ```
-Alle 660 Shader-Stufen (3 Dimensionen × 6 Optionssätze, darunter jedes Schattenprofil) kompilieren und linken fehlerfrei mit `glslangValidator`, getestet mit simulierten Iris-Makros.
+Alle 1320 Shader-Stufen (3 Dimensionen × 12 Optionssätze, darunter jedes Schattenprofil, jede Klima-Stufe und jede Lichtqualität) kompilieren und linken fehlerfrei mit `glslangValidator`, getestet mit simulierten Iris-Makros.
 Prüfen lässt sich das selbst mit `python3 tools/validate.py`. Das Skript kontrolliert außerdem, dass jedes Profil nur gültige Werte nutzt.

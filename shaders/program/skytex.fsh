@@ -15,7 +15,6 @@
 
 uniform sampler2D gtexture;
 uniform int   renderStage;
-uniform float rainStrength;
 uniform int   isEyeInWater;
 
 in vec2 texcoord;

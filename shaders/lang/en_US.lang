@@ -14,9 +14,9 @@ profile.comment.APPLE_M1=[Low] Apple M1/M2/M3, Radeon 680M/780M, GTX 1050. Full 
 profile.APPLE_PRO=M1 Pro / GTX 1650 [Medium]
 profile.comment.APPLE_PRO=[Medium] Apple M Pro, GTX 1650/1060, RX 580/6500 XT, Arc A380. Real-time shadows of blocks, mobs and the player (1024 px, 64 blocks, soft).
 profile.RTX_3060=RTX 3060 [High]
-profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048 px shadows over 96 blocks, smooth 8-tap filter, sharpening.
+profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M Max. 2048 px shadows over 96 blocks, smooth 8-tap filter, soft per-pixel light, climate "Obvious" (wet ground), sharpening.
 profile.RTX_4070=RTX 4070+ [Ultra]
-profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. 3072 px shadows over 128 blocks with PCSS contact hardening - sharp at the feet, soft far away.
+profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. 3072 px PCSS contact shadows over 128 blocks, softest light (multi-bounce AO, light bounce), climate "Maximum" (puddles, ripples, storm gusts).
 
 # Screens
 screen.PERFORMANCE=Performance
@@ -29,9 +29,9 @@ screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
 # Options
-option.VALLET_VERSION=Vallet v1.2
+option.VALLET_VERSION=Vallet v1.3
 option.VALLET_VERSION.comment=Ultra-light shaders for weak hardware. Made for Minecraft 26.3 + Iris.
-value.VALLET_VERSION.1=1.2
+value.VALLET_VERSION.1=1.3
 option.SHADOWS=Real-Time Shadows
 option.SHADOWS.comment=Renders the world a second time from the sun. Looks great, costs 20-40% FPS. Off = smart skylight-based shadows (free).
 option.SHADOW_FILTER=Shadow Softness
@@ -61,7 +61,7 @@ option.WATER_REFLECTIONS.comment=Physically based Fresnel reflection of the sky 
 option.WATER_DEPTH_FOG=Water Depth
 option.WATER_DEPTH_FOG.comment=Shallow water is crystal clear, deep water turns blue. Costs one depth read on water pixels.
 option.WET_SURFACES=Wet Surfaces
-option.WET_SURFACES.comment=Ground gets darker and reflects the sky while it rains.
+option.WET_SURFACES.comment=Custom climate only. Ground gets darker and reflects the sky while it rains (only in biomes where it rains).
 option.HAND_LIGHT=Held Light
 option.HAND_LIGHT.comment=Torches in your hand light up the world.
 option.FOLIAGE_SSS=Leaf Translucency
@@ -138,7 +138,7 @@ option.SUN_BRIGHTNESS=Sun & Moon Disc
 option.STAR_BRIGHTNESS=Stars
 option.CLOUD_OPACITY=Cloud Opacity
 option.CLOUD_BRIGHTNESS=Cloud Brightness
-option.RAIN_OPACITY=Rain Opacity
+option.RAIN_OPACITY=Rain & Snow Opacity
 option.sunPathRotation=Sun Angle
 option.sunPathRotation.comment=Tilts the sun path like at real latitudes. 0 = vanilla.
 option.WATER_STYLE=Water Style
@@ -177,3 +177,43 @@ option.SUN_SIZE=Sun & Moon Size
 option.SUN_SIZE.comment=1.0 = vanilla (about 30x larger than the real sun). 0.4 = natural.
 option.BRIGHT_SURFACES=Bright Surface Taming
 option.BRIGHT_SURFACES.comment=Pulls very bright textures (sand, snow, quartz) down to real-world reflectance so they never blind.
+
+# Added in v1.3
+option.CLIMATE=Climate
+option.CLIMATE.comment=How visibly weather is shown: rain, thunderstorms, sand storms (deserts, badlands, savanna) and snow storms. Set automatically by the profile, but can be changed on its own. "Custom" uses the options in Weather in Detail. Everything is decided at compile time - disabled effects cost nothing.
+value.CLIMATE.0=Off
+value.CLIMATE.1=Minimal
+value.CLIMATE.2=Obvious
+value.CLIMATE.3=Maximum
+value.CLIMATE.4=Custom
+screen.WEATHER=Weather in Detail
+screen.WEATHER.comment=Fine control over every weather effect. Only active when Climate is set to Custom.
+option.WEATHER_PARTICLES=Rain & Snow
+option.WEATHER_PARTICLES.comment=Draws rain and snow. Off saves fill rate on very weak GPUs.
+option.RAIN_FOG=Rain Haze
+option.RAIN_FOG.comment=How much the air thickens while it rains.
+option.STORM_DARKNESS=Storm Darkness
+option.STORM_DARKNESS.comment=Thunderstorms make the world darker and drain its color.
+option.LIGHTNING_FLASH=Lightning Flash
+option.LIGHTNING_FLASH.comment=Lightning briefly lights up the world and the clouds.
+option.SANDSTORM=Sand Storm
+option.SANDSTORM.comment=When it rains in deserts, badlands or savannas, warm dust fills the air instead.
+value.SANDSTORM.0=Off
+value.SANDSTORM.1=Haze
+value.SANDSTORM.2=Storm
+value.SANDSTORM.3=Storm + Gusts
+option.SNOWSTORM=Snow Storm
+option.SNOWSTORM.comment=Snowfall thickens the air with cold white haze.
+value.SNOWSTORM.0=Off
+value.SNOWSTORM.1=Haze
+value.SNOWSTORM.2=Storm
+value.SNOWSTORM.3=Storm + Gusts
+option.PUDDLES=Puddles
+option.PUDDLES.comment=Puddles form on flat open ground while it rains and mirror the sky. Needs Wet Surfaces.
+option.RAIN_RIPPLES=Raindrop Ripples
+option.RAIN_RIPPLES.comment=Raindrops make rings in puddles and on water.
+option.LIGHT_QUALITY=Soft Light
+option.LIGHT_QUALITY.comment=Fast = lighting per vertex. Soft = light curves per pixel: round torch pools, smooth sky light and shadow edges. Softest = adds multi-bounce AO, whiter torch cores and sunlight bouncing off the ground.
+value.LIGHT_QUALITY.0=Fast
+value.LIGHT_QUALITY.1=Soft
+value.LIGHT_QUALITY.2=Softest
