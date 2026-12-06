@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - wind.glsl (vertex stage)
-    Cheap two-octave wind with slow travelling gusts. Shared by the
-    gbuffers and the shadow pass so shadows sway with the plants.
-*/
-
 #ifndef VALLET_WIND
 #define VALLET_WIND
 
@@ -16,12 +10,12 @@ vec3 windOffset(vec3 worldPos, float mat, float isTop, float sky, float rain) {
     return vec3(0.0);
 #else
     float amp;
-    if (mat > 0.5 && mat < 1.5)      amp = isTop * 0.10;                 // short plants
-    else if (mat > 1.5 && mat < 2.5) amp = isTop * 0.06;                 // tall plant, lower half
-    else if (mat > 2.5 && mat < 3.5) amp = 0.06 + isTop * 0.07;          // tall plant, upper half
+    if (mat > 0.5 && mat < 1.5)      amp = isTop * 0.10;
+    else if (mat > 1.5 && mat < 2.5) amp = isTop * 0.06;
+    else if (mat > 2.5 && mat < 3.5) amp = 0.06 + isTop * 0.07;
     #if WAVING >= 2
-    else if (mat > 3.5 && mat < 4.5) amp = 0.035;                        // leaves
-    else if (mat > 4.5 && mat < 5.5) amp = 0.055;                        // vines
+    else if (mat > 3.5 && mat < 4.5) amp = 0.035;
+    else if (mat > 4.5 && mat < 5.5) amp = 0.055;
     #endif
     else return vec3(0.0);
 

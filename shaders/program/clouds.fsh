@@ -1,7 +1,3 @@
-/*
-    Vallet Shaders - clouds.fsh  (zero texture reads)
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 

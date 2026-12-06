@@ -1,7 +1,3 @@
-/*
-    Vallet Shaders - final.vsh
-*/
-
 #define VALLET_VERTEX
 #include "/lib/settings.glsl"
 

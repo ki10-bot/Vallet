@@ -1,13 +1,3 @@
-/*
-    Vallet Shaders - water.fsh
-    Realistic water in ONE pass, no screen-space reflections:
-      * analytic multi-layer waves (normal only, no tessellation)
-      * Schlick Fresnel against the analytic sky
-      * sun / moon glint
-      * depth based absorption (shallow water is clear)
-      * Snell's window + total internal reflection when seen from below
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
@@ -41,9 +31,8 @@ in float specMask;
     in float shadowFade;
 #endif
 
-/* Gradient of a sum of directional sine waves (analytic derivative) */
 vec2 waveGrad(vec2 p, float t) {
-    p += sin(p.yx * 0.31 + t * 0.21) * 0.9;     // domain warp: breaks visible repetition
+    p += sin(p.yx * 0.31 + t * 0.21) * 0.9;
     const vec2 d1 = vec2( 0.866,  0.500);
     const vec2 d2 = vec2(-0.600,  0.800);
     const vec2 d3 = vec2( 0.196, -0.981);
@@ -77,7 +66,6 @@ void main() {
     float alpha;
 
     if (mat > 9.5 && mat < 10.5) {
-        /* ---------------- WATER ---------------- */
         vec3 N = normalize(normalV);
 #if WATER_WAVES > 0
         if (dot(N, upV) > 0.5) {
@@ -87,7 +75,6 @@ void main() {
         }
 #endif
 #if W_RIPPLES == 1 && defined DIM_OVERWORLD
-        // Raindrops hitting the surface (only while it rains here, open sky)
         if (vRain > 0.02 && skyLight > 0.85 && dot(normalV, upV) > 0.5) {
             vec2 rg = rippleGrad(worldXZ, frameTimeCounter) * (vRain * 1.4);
             N = normalize(N - gbufferModelView[0].xyz * rg.x - gbufferModelView[2].xyz * rg.y);
@@ -96,9 +83,6 @@ void main() {
         float cosT = abs(dot(V, N));
         float F    = 0.02 + 0.98 * pow5(1.0 - cosT);
 
-        /* Water color = light that survives absorption + scattering, NOT paint.
-           Vanilla biome colors (#3F76E4 ...) are almost pure blue once linearised,
-           so they are desaturated and normalised before use. */
         vec3  bt = tint.rgb;
         float bl = max(dot(bt, LUMA), 0.01);
         bt = mix(vec3(bl), bt, 0.5) * (0.36 / bl);
@@ -106,7 +90,6 @@ void main() {
         vec3 absorb = wTint * wTint;
         vec3 body   = absorb * (lightAmb + direct * 0.5) * 0.28;
 #if WATER_STYLE == 1
-        // Subtle detail from the vanilla texture - breaks up the flat "painted" look
         body *= 0.55 + 0.9 * dot(tex.rgb, LUMA);
 #elif WATER_STYLE == 2
         body *= tex.rgb * tex.rgb * 3.2;
@@ -125,38 +108,27 @@ void main() {
         vec3 refl;
         vec3 spec = vec3(0.0);
         if (isEyeInWater == 1) {
-            // Seen from below: Snell's window, total internal reflection outside ~48.6 deg
             refl  = absorb * (dot(vAmbient, LUMA) * 0.25 + 0.002);
             F     = clamp((0.70 - cosT) * 8.0, 0.0, 1.0) * 0.92 + 0.03;
             aBody = 0.12;
         } else {
 #ifdef WATER_REFLECTIONS
             vec3 R = reflect(V, N);
-            // Without screen-space reflections the real scene (trees, hills) would be
-            // replaced by bright sky -> that is what makes water look like plastic.
-            // Darken low reflection angles where terrain would normally be seen.
-            // Grazing rays see distant land / forest, not the bright pale horizon:
-            // fade them to a dim, slightly blue-green landscape tone instead of
-            // greying out the sky (that grey was the "milky / whitish" water).
             float upR  = dot(R, upV);
             vec3  land = mix(vSkyHorizon, vSkyZenith, 0.6) * vec3(0.26, 0.31, 0.30);
             refl = mix(land, valletSky(R, false), clamp(upR * 3.0, 0.0, 1.0)) * mix(0.04, 1.0, sky2);
             vec3  L     = shadowLightPosition * 0.01;
             float RdotL = max(dot(R, L), 0.0);
-            // Only a tight sun glint - the old broad lobe was the "plastic film"
             spec = vLightColor * (pow(RdotL, 900.0) * 38.0 * specMask * shadow);
 #else
             refl = mix(vSkyHorizon, vSkyZenith, 0.4) * (sky2 * 0.7);
 #endif
-            // Wavy water never becomes a perfect mirror: the micro facets average
-            // the Fresnel peak down at grazing angles.
             F = min(F, 0.72) * WATER_REFLECT;
         }
 
         alpha = aBody + (1.0 - aBody) * F;
         col   = (body * (aBody * (1.0 - F)) + refl * F + spec) / max(alpha, 1e-3);
     } else {
-        /* ---------- Stained glass, ice, slime, honey, portals ---------- */
         vec4 albedo = tex * tint;
         vec3 light  = lightAmb + direct;
         if (abs(mat - 20.0) < 0.5) light += EMISSIVE_STRENGTH * 1.6;

@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - lit.vsh
-    Used by: terrain, block entities, entities, hand, particles, weather.
-    All lighting, fog and shadow projection happen here, per vertex.
-*/
-
 #define VALLET_VERTEX
 #define VALLET_LIT
 #include "/lib/settings.glsl"
@@ -34,12 +28,12 @@ flat out float emissive;
     out vec3 wetAdd;
 #endif
 #ifdef PIXEL_LIGHT
-    out vec3 lmAo;          // block level, sky level, AO -> curves per pixel
+    out vec3 lmAo;
 #endif
 #ifdef USE_PUDDLES
     out vec3  viewPosP;
     out vec2  worldXZ;
-    out float puddleBase;   // 0 = can never hold water (wall, roof, plant ...)
+    out float puddleBase;
 #endif
 
 void main() {
@@ -53,12 +47,8 @@ void main() {
     float ao  = 1.0;
 #ifdef PROGRAM_TERRAIN
     mat  = max(mc_Entity.x - 10000.0, 0.0);
-    ao   = gl_Color.a;                // separateAo: alpha carries vanilla AO
+    ao   = gl_Color.a;
 
-    /* Biome foliage tint correction (grass, leaves, vines, grass blocks).
-       Vanilla tints are authored for unlit sRGB; once linearised they become
-       twice as saturated ("Beta-Minecraft poison green"). Detect green-dominant
-       tints and pull them towards a natural olive. Per vertex = free. */
     vec3  tc   = gl_Color.rgb;
     float tMax = max(tc.r, max(tc.g, tc.b));
     float tMin = min(tc.r, min(tc.g, tc.b));
@@ -83,7 +73,6 @@ void main() {
     gl_Position = ftransform();
 #endif
 
-    // Normal (guard against undefined normals on some geometry)
     vec3  N  = gl_NormalMatrix * gl_Normal;
     float nl = dot(N, N);
     N = nl > 1e-4 ? N * inversesqrt(nl) : gbufferModelView[1].xyz;
@@ -95,12 +84,11 @@ void main() {
     valletLighting(N, viewPos, lm, ao, mat, amb, direct);
 
 #ifdef PROGRAM_TERRAIN
-    // Grass shades its own base: dark at the roots, bright at the tips
     if (mat > 0.5 && mat < 3.5) {
         float h   = mat < 1.5 ? isTop : (mat < 2.5 ? isTop * 0.6 : 0.6 + isTop * 0.4);
         float occ = 1.0 - PLANT_AO * (1.0 - h);
     #ifdef PIXEL_LIGHT
-        ao     *= occ;      // applied to sky + block light per pixel
+        ao     *= occ;
     #else
         amb    *= occ;
     #endif
@@ -115,20 +103,19 @@ void main() {
 #endif
 
 #ifdef USE_WET
-    // Rain-soaked ground: darker albedo + Fresnel sky sheen (per vertex)
     wetAdd = vec3(0.0);
     #ifdef USE_PUDDLES
         viewPosP   = viewPos;
         worldXZ    = playerPos.xz + cameraPosition.xz;
         puddleBase = 0.0;
     #endif
-    float wetW = wetness * vWetBiome;          // only where it actually rains
+    float wetW = wetness * vWetBiome;
     if (wetW > 0.01 && mat < 0.5) {
         float upF = dot(N, gbufferModelView[1].xyz);
         float wet = wetW * clamp((lm.y - 0.82) * 7.0, 0.0, 1.0)
                   * clamp(upF * 2.0 - 1.0, 0.0, 1.0);
         #ifdef USE_PUDDLES
-            puddleBase = wet * step(0.95, upF);   // only flat tops collect water
+            puddleBase = wet * step(0.95, upF);
         #endif
         amb    *= 1.0 - 0.32 * wet;
         direct *= 1.0 - 0.32 * wet;

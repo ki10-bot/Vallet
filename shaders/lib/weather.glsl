@@ -1,14 +1,6 @@
-/*
-    Vallet Shaders - weather.glsl  (fragment stage, climate level 3 / custom)
-    Procedural puddles and raindrop ripples. No textures, no extra passes.
-    Only ever evaluated on pixels that can actually be wet (flat, open sky,
-    rain biome, raining) - everywhere else a single branch skips it.
-*/
-
 #ifndef VALLET_WEATHER
 #define VALLET_WEATHER
 
-/* Dave Hoskins "hash without sine" - stable on every GPU, also far from 0,0 */
 float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
@@ -31,15 +23,12 @@ float valueNoise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-/* 0 = dry ground, 1 = standing water. wet (0..1) grows the puddles. */
 float puddleMask(vec2 worldXZ, float wet) {
     float n  = valueNoise(worldXZ * 0.16) * 0.68 + valueNoise(worldXZ * 0.55 + 7.3) * 0.32;
     float th = 0.80 - 0.26 * wet;
     return clamp((n - th) * 12.0, 0.0, 1.0);
 }
 
-/* One layer of expanding raindrop rings: every cell gets one drop with its
-   own position and timing. Returns the height gradient (xz). */
 vec2 rippleLayer(vec2 p, float t) {
     vec2  cell = floor(p);
     vec2  h    = hash22(cell);

@@ -1,11 +1,3 @@
-/*
-    Vallet Shaders - final.fsh
-    Iris always copies colortex0 to the screen. This pass replaces that copy,
-    so vignette + dithering are essentially free. The optional sharpen filter
-    (contrast adaptive, 5 taps) is the only "expensive" thing in Vallet and
-    is off by default.
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 
@@ -24,7 +16,6 @@ void main() {
     vec3  col = texelFetch(colortex0, px, 0).rgb;
 
 #ifdef SHARPEN
-    // AMD CAS-lite: sharpen less where local contrast is already high
     ivec2 mx  = ivec2(viewWidth, viewHeight) - 1;
     vec3  n   = texelFetch(colortex0, min(px + ivec2(0, 1), mx), 0).rgb;
     vec3  s   = texelFetch(colortex0, max(px - ivec2(0, 1), ivec2(0)), 0).rgb;

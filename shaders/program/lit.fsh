@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - lit.fsh
-    The entire per-pixel cost: 1 texture read, 1 multiply-add,
-    tone curve, fog blend (+ optional shadow taps).
-*/
-
 #define VALLET_FRAGMENT
 #define VALLET_LIT
 #include "/lib/settings.glsl"
@@ -44,8 +38,6 @@ flat in float emissive;
 #endif
 
 #ifdef PIXEL_LIGHT
-/* Multi-bounce AO (Jimenez et al. 2016): bright surfaces bounce light back
-   into their own corners, so AO gets softer and never looks dirty. */
 vec3 multiBounceAO(float ao, vec3 alb) {
     vec3 a =  2.0404 * alb - 0.3324;
     vec3 b = -4.7951 * alb + 0.6417;
@@ -59,7 +51,7 @@ void main() {
     vec4 albedo = texture(gtexture, texcoord) * tint;
 
 #ifdef PROGRAM_ENTITIES
-    albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);   // hurt / creeper flash
+    albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
 #endif
 #ifdef PROGRAM_WEATHER
     albedo.a *= W_RAIN_ALPHA;
@@ -69,10 +61,6 @@ void main() {
     vec3 direct = lightDirect;
 
 #ifdef PIXEL_LIGHT
-    /* ---- Soft light: every non-linear light curve per pixel ----
-       Vertex interpolation of a curve gives faceted, diamond-shaped torch
-       pools and hard skylight steps. Evaluating the curves here costs ~20 ALU
-       and gives perfectly round, smooth light. */
     float bl  = lmAo.x;
     float sky = lmAo.y;
     float aoF = mix(1.0, lmAo.z, AO_STRENGTH);
@@ -96,7 +84,6 @@ void main() {
 
     vec3 bLight = blockLight(bl);
     #if LIGHT_QUALITY >= 2
-        // Hot core: right next to a flame the light is whiter, the tail stays amber
         float b4 = bl * bl; b4 *= b4;
         bLight *= 1.0 + vec3(0.0, 0.16, 0.38) * (b4 * b4);
     #endif
@@ -117,7 +104,6 @@ void main() {
 #endif
 
     if (emissive > 0.0) {
-        // Only the bright parts of a texture glow (torch flame yes, stick no)
         float mx = max(albedo.r, max(albedo.g, albedo.b));
         light += emissive * (0.12 + 2.6 * clamp(mx * 2.0 - 1.0, 0.0, 1.0));
     }
@@ -129,7 +115,6 @@ void main() {
     if (puddleBase > 0.01) {
         puddle = puddleMask(worldXZ, puddleBase);
         if (puddle > 0.0) {
-            /* Standing water: soaked dark ground under a thin mirror film */
             vec3 upV = gbufferModelView[1].xyz;
             vec3 N   = upV;
         #if W_RIPPLES == 1
@@ -141,7 +126,7 @@ void main() {
             vec3  V    = normalize(viewPosP);
             vec3  R    = reflect(V, N);
             float F    = 0.02 + 0.98 * pow5(1.0 - clamp(dot(-V, N), 0.0, 1.0));
-            float skyL = puddleBase;   // already contains the open-sky test
+            float skyL = puddleBase;
             vec3  refl = valletSky(R, false) * skyL;
             float RdotL = max(dot(R, shadowLightPosition * 0.01), 0.0);
             refl += direct * (pow(RdotL, 600.0) * 12.0);

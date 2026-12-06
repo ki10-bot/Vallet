@@ -1,9 +1,3 @@
-/*
-    Vallet Shaders - unlit.vsh
-    Used by: basic (lines), textured, spider eyes, beacon beam,
-    armor glint, block breaking overlay, lightning.
-*/
-
 #define VALLET_VERTEX
 #include "/lib/settings.glsl"
 

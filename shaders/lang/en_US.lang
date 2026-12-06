@@ -1,6 +1,3 @@
-# Vallet Shaders - English
-
-# Profiles (weakest -> strongest, classic rating in brackets)
 profile.INTEL_HD4000=Intel HD 4000 [Hyper Potato]
 profile.comment.INTEL_HD4000=[Hyper Potato] Intel HD 4000/4600/5500, GT 710, laptops from 2012-2015. Absolute minimum: no animation, flat water, no clouds.
 profile.INTEL_HD=Intel HD 620 [Ultra Potato]
@@ -18,7 +15,6 @@ profile.comment.RTX_3060=[High] RTX 2060/3060, RX 6600/7600, Arc A750, Apple M M
 profile.RTX_4070=RTX 4070+ [Ultra]
 profile.comment.RTX_4070=[Ultra] RTX 4070 and up, RX 7800 XT and up. 3072 px PCSS contact shadows over 128 blocks, softest light (multi-bounce AO, light bounce), climate "Maximum" (puddles, ripples, storm gusts).
 
-# Screens
 screen.PERFORMANCE=Performance
 screen.PERFORMANCE.comment=Everything that costs FPS is here.
 screen.LIGHTING=Lighting
@@ -28,7 +24,6 @@ screen.WATER=Water
 screen.WIND=Wind
 screen.DIMENSIONS=Nether & End
 
-# Options
 option.VALLET_VERSION=Vallet v1.3
 option.VALLET_VERSION.comment=Ultra-light shaders for weak hardware. Made for Minecraft 26.3 + Iris.
 value.VALLET_VERSION.1=1.3
@@ -154,7 +149,6 @@ option.NETHER_FOG=Nether Fog
 option.NETHER_BRIGHTNESS=Nether Brightness
 option.END_BRIGHTNESS=End Brightness
 
-# Added in v1.1
 screen.FOLIAGE=Grass & Leaves
 option.PLANT_AO=Grass Root Shading
 option.PLANT_AO.comment=How dark grass and flowers get towards their roots (self shadowing).
@@ -168,7 +162,6 @@ value.WATER_STYLE.0=Clear
 value.WATER_STYLE.1=Clear + Detail
 value.WATER_STYLE.2=Vanilla Texture
 
-# Added in v1.2
 value.SHADOW_FILTER.2=Smooth
 value.SHADOW_FILTER.3=Contact (PCSS)
 option.entityShadowDistanceMul=Entity Shadow Range
@@ -178,7 +171,6 @@ option.SUN_SIZE.comment=1.0 = vanilla (about 30x larger than the real sun). 0.4 
 option.BRIGHT_SURFACES=Bright Surface Taming
 option.BRIGHT_SURFACES.comment=Pulls very bright textures (sand, snow, quartz) down to real-world reflectance so they never blind.
 
-# Added in v1.3
 option.CLIMATE=Climate
 option.CLIMATE.comment=How visibly weather is shown: rain, thunderstorms, sand storms (deserts, badlands, savanna) and snow storms. Set automatically by the profile, but can be changed on its own. "Custom" uses the options in Weather in Detail. Everything is decided at compile time - disabled effects cost nothing.
 value.CLIMATE.0=Off

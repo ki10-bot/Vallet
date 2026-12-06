@@ -1,8 +1,3 @@
-/*
-    Vallet Shaders - shadow.fsh
-    Depth only. Water does not cast shadows (it would black out every lake bed).
-*/
-
 #define VALLET_FRAGMENT
 #include "/lib/settings.glsl"
 

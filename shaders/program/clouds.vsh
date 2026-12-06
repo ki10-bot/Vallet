@@ -1,16 +1,9 @@
-/*
-    Vallet Shaders - clouds.vsh
-    In 26.x Iris generates cloud geometry procedurally and provides real
-    face normals - we light the clouds with the same sun / sky as the world.
-*/
-
 #define VALLET_VERTEX
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
 #include "/lib/fog.glsl"
 
-
-out vec4 cloudColor;   // rgb: display color, a: opacity
+out vec4 cloudColor;
 
 void main() {
     gl_Position  = ftransform();
@@ -25,7 +18,6 @@ void main() {
 
 #if defined DIM_OVERWORLD
     float li = mix(SUN_INTENSITY, MOON_INTENSITY * NIGHT_BRIGHTNESS, vMoonUp);
-    // Bright sunlit tops, multiple-scattering fill, darker bellies
     vec3 light = vAmbient * (1.25 + 0.45 * NdotU)
                + vLightColor * (li * (max(NdotL, 0.0) * 0.65 + 0.35));
     vec3 lin = vec3(0.82) * light * CLOUD_BRIGHTNESS;
@@ -34,7 +26,7 @@ void main() {
     vec3 skyCol = valletTonemap(valletSky(viewPos / max(dist, 1e-4), true));
     float haze  = 1.0 - exp2(-dist * (vFogDensity * 0.35 + 0.0011 + vRain * 0.002 * W_FOG));
     #ifdef STORMS_ON
-        haze = max(haze, max(vSand * SAND_COVER, vSnow * SNOW_COVER));   // storms hide the clouds
+        haze = max(haze, max(vSand * SAND_COVER, vSnow * SNOW_COVER));
     #endif
     col = mix(col, skyCol, haze);
 #else
